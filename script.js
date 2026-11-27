@@ -6,6 +6,7 @@ const PAGES = [
   { href: "hauswirtschaft.html", label: "Hauswirtschaft" },
   { href: "erdkunde.html", label: "Erdkunde" },
   { href: "informatik.html", label: "Informatik" },
+  { href: "sport.html", label: "Sport" },
   { href: "klassengeschehen.html", label: "Klassengeschehen 🔒" },
 ];
 

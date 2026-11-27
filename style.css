@@ -178,6 +178,7 @@ a { color: var(--rust); }
 .ek { --accent: var(--olive); --accent-soft: #dfe4d3; }
 .inf { --accent: #b7862a; --accent-soft: #f3e2b9; }
 .kg { --accent: #b0776b; --accent-soft: #f1d9d3; }
+.sp { --accent: #4f7f86; --accent-soft: #d6e6e6; }
 
 /* Unterseiten */
 .page-head {
