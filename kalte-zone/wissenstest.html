@@ -69,26 +69,26 @@ h2{font:700 22px var(--display);margin:0 0 10px}
 <script>
 {
 const BASE=[
-{t:"Station A: Arktis",q:"Der nördliche Polarkreis liegt ungefähr bei …",o:["66,5° Nord","23,5° Nord","45° Nord","90° Nord"],a:0},
+{t:"Station A: Arktis",q:"Der nördliche Polarkreis liegt ungefähr bei …",o:["66,5° Nord","0° (Äquator)","45° Nord","90° Nord"],a:0},
 {t:"Station A: Arktis",q:"Welches Land gehört NICHT zur Arktis?",o:["Deutschland","Kanada","Norwegen","Russland"],a:0},
-{t:"Station B: Antarktis",q:"Welches Land hat Anteile an der Antarktis?",o:["Norwegen","Kanada","Schweden","Österreich"],a:0},
+{t:"Station B: Antarktis",q:"Welches dieser Länder erhebt Gebietsansprüche in der Antarktis?",o:["Norwegen","Kanada","Schweden","Österreich"],a:0},
 {t:"Station B: Antarktis",q:"Wann wurde der Antarktisvertrag beschlossen?",o:["1959","1919","1989","2009"],a:0},
 {t:"Station B: Antarktis",q:"Was besagt der Antarktisvertrag?",o:["Nur friedliche Nutzung, vor allem Forschung","Die Antarktis gehört den USA.","Armeen dürfen dort Stützpunkte bauen.","Jedes Land darf dort Rohstoffe abbauen."],a:0},
 {t:"Station C: Klimacheck Alert",q:"Was erwartest du für das Klima in Alert?",o:["Niedrige Temperaturen und wenig Niederschlag","Hohe Temperaturen und viel Niederschlag","Hohe Temperaturen und wenig Niederschlag","Niedrige Temperaturen und sehr viel Regen"],a:0},
 {t:"Station C: Klimacheck Alert",q:"Wie wird im Klimadiagramm der Niederschlag gezeigt?",o:["Als blaue Säulen in mm","Als rote Linie in °C","Als blaue Linie in °C","Als rote Säulen in km"],a:0},
 {t:"Station C: Klimacheck Alert",q:"Was zählt zum Niederschlag?",o:["Regen und Schnee","Nur Regen","Nur Wind","Nur Wolken"],a:0},
-{t:"Station C: Klimacheck Alert",q:"Wärmster Monat in Alert – und was ist dann?",o:["Juli – Polartag","Januar – Polarnacht","Juli – Polarnacht","Dezember – Polartag"],a:0},
+{t:"Station C: Klimacheck Alert",q:"In welchem Monat ist es in Alert am wärmsten?",o:["Im Juli","Im Januar","Im Dezember","Im Februar"],a:0},
 {t:"Station D: Polartag und Polarnacht",q:"Was ist der Polartag?",o:["Die Sonne geht 24 Stunden nicht unter.","Die Sonne geht den ganzen Tag nicht auf.","Der kürzeste Tag des Jahres.","Ein Feiertag in Norwegen."],a:0},
 {t:"Station D: Polartag und Polarnacht",q:"Was passiert in der Polarnacht?",o:["Die Sonne geht auch mittags nicht auf.","Es ist auch um Mitternacht hell.","Die Nacht dauert nur eine Stunde.","Es wird nie kälter als 0 °C."],a:0},
 {t:"Station D: Polartag und Polarnacht",q:"Warum gibt es Polartag und Polarnacht?",o:["Weil die Erdachse schräg steht.","Weil sich die Erde nicht dreht.","Weil der Mond die Sonne verdeckt.","Weil die Erde im Winter weit weg ist."],a:0},
 {t:"Station E: Die Nenzen",q:"Wer sind die Nenzen?",o:["Rentierhirten in Nordrussland","Forscher in der Antarktis","Fischer aus Norwegen","Bergleute aus Kanada"],a:0},
 {t:"Station E: Die Nenzen",q:"Wo liegt die Halbinsel Jamal?",o:["Im Nordwesten Sibiriens (Russland)","Im Süden Grönlands","Im Norden Kanadas","In der Antarktis"],a:0},
 {t:"Station E: Die Nenzen",q:"Warum ist das Leben der Nenzen bedroht?",o:["Gasförderung zerstört das Weideland.","Kinder dürfen nicht zur Schule.","In der Tundra gibt es keine Tiere.","Die Sonne scheint dort nie."],a:0},
-{t:"Station F: Schatzkammer Sibiriens",q:"Bodenschätze im Norden Russlands?",o:["Erdgas, Erdöl und Nickel","Kakao, Kaffee und Baumwolle","Nur Sand und Kies","Keine, der Boden ist gefroren"],a:0},
+{t:"Station F: Schatzkammer Sibiriens",q:"Welche Bodenschätze gibt es im Norden Russlands?",o:["Erdgas, Erdöl und Nickel","Kakao, Kaffee und Baumwolle","Nur Sand und Kies","Keine, der Boden ist gefroren"],a:0},
 {t:"Station F: Schatzkammer Sibiriens",q:"Wofür wird Erdgas zum Beispiel genutzt?",o:["Zum Heizen und für Strom","Als Trinkwasser","Zum Bau von Zelten","Als Futter für Rentiere"],a:0},
 {t:"Station G: Die Arktis taut",q:"Was ist ein Permafrostboden?",o:["Boden, der jahrelang durchgehend gefroren ist","Boden, der nur im Winter friert","Eis, das auf dem Meer schwimmt","Ein Gletscher in den Alpen"],a:0},
 {t:"Station G: Die Arktis taut",q:"Was passiert, wenn Permafrost auftaut?",o:["Häuser, Straßen und Leitungen sacken ab.","Es wachsen plötzlich Palmen.","Der Boden wird härter.","Die Polarnacht wird länger."],a:0},
-{t:"Station G: Die Arktis taut",q:"Folge des Auftauens fürs Weltklima?",o:["Treibhausgase entweichen, es wird wärmer.","Die Erde kühlt ab.","Das Ozonloch schließt sich.","Keine, das betrifft nur die Arktis."],a:0}
+{t:"Station G: Die Arktis taut",q:"Was bedeutet das Auftauen des Permafrosts für das Klima der Erde?",o:["Treibhausgase entweichen, es wird wärmer.","Die Erde kühlt ab.","Das Ozonloch schließt sich.","Keine, das betrifft nur die Arktis."],a:0}
 ];
 const N=BASE.length;
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
