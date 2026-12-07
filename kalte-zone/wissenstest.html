@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wissenstest: Kalte Zone</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* VOICE: sachlicher Klassentest, ruhig und klar
+   IDEA: Testbogen in Eisblau, eine Frage pro Bildschirm
+   PICTURE: die Frage selbst mit großen Antwortflächen
+   COLOUR and TYPE: Tiefblau mit hellem Grund, Barlow Condensed und Barlow
+   LAYOUT: eine Spalte, Fortschrittsband oben, Auswertung mit Notentabelle */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f6f9,#0f1a24);--card:light-dark(#fff,#172634);--fg:light-dark(#14222e,#e6eef5);--muted:light-dark(#5a6b7a,#9db0c0);--line:light-dark(#d5dee6,#2b3f50);
+  --accent:light-dark(#12507f,#6db3e8);--accent-fg:light-dark(#fff,#08202f);--sel:light-dark(#dcebf7,#1f3f58);
+  --ok:light-dark(#1d7a46,#6ad39a);--ok-bg:light-dark(#dff3e7,#16382a);--bad:light-dark(#b3261e,#ff8b82);--bad-bg:light-dark(#fbe3e1,#432220);
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.45 var(--body);padding:20px 16px 40px;overflow-x:clip}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{background:var(--accent);color:var(--accent-fg);padding:16px 18px;border-radius:6px}
+header h1{margin:0;font:700 28px/1.1 var(--display);letter-spacing:.02em;text-wrap:balance}
+header p{margin:4px 0 0;font-size:15px;opacity:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+label.n{display:block;font:600 14px var(--body);color:var(--muted);margin-bottom:6px}
+input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+button{font:600 17px var(--body);border:0;border-radius:4px;padding:13px 20px;min-height:44px;background:var(--accent);color:var(--accent-fg);cursor:pointer}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 14px var(--body);color:var(--muted)}
+.topic{font:600 14px var(--body);color:var(--accent);margin:0 0 6px}
+.q{font:600 21px/1.3 var(--body);margin:0 0 14px;text-wrap:balance}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--bg);color:var(--fg);border:2px solid var(--line);padding:13px 14px;font-weight:500}
+.opt b{font:700 18px var(--display);min-width:1.4em;color:var(--accent)}
+.opt.sel{border-color:var(--accent);background:var(--sel)}
+.nav{display:flex;justify-content:space-between;gap:12px}
+.score{font:700 64px/1 var(--display);margin:0}
+.score small{font-size:28px;color:var(--muted)}
+.grade{font:700 24px var(--display);color:var(--accent);margin:4px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;text-align:center;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:7px 6px;white-space:nowrap}
+th{background:var(--accent);color:var(--accent-fg)}
+td.me{background:var(--sel);font-weight:700}
+.rev{display:flex;flex-direction:column;gap:10px}
+.r{border-radius:4px;padding:12px 14px;border-left:6px solid var(--line);background:var(--bg);font-size:16px}
+.r.ok{border-color:var(--ok);background:var(--ok-bg)}.r.bad{border-color:var(--bad);background:var(--bad-bg)}
+.r h3{margin:0 0 4px;font:600 16px var(--body)}
+.r p{margin:2px 0}
+.tag{font:700 14px var(--body)}
+.ok .tag{color:var(--ok)}.bad .tag{color:var(--bad)}
+.msg{margin:10px 0 0;font-size:15px;color:var(--muted)}.msg.bad{color:var(--bad)}
+h2{font:700 22px var(--display);margin:0 0 10px}
+.areas{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.areas li span:last-child{color:var(--muted);margin-left:8px;white-space:nowrap}
+.per{display:flex;flex-direction:column;gap:10px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline}
+.pn{font-weight:600}.pv{font:700 20px var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pbar{grid-column:1/-1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--accent)}
+.ah{font:700 20px var(--display);color:var(--accent);margin:10px 0 0}
+</style></head><body>
+<div class="wrap" id="app"></div>
+<script>
+{
+const BASE=[
+{t:"Station A: Arktis",q:"Der nördliche Polarkreis liegt ungefähr bei …",o:["66,5° Nord","23,5° Nord","45° Nord","90° Nord"],a:0},
+{t:"Station A: Arktis",q:"Welches Land gehört NICHT zur Arktis?",o:["Deutschland","Kanada","Norwegen","Russland"],a:0},
+{t:"Station B: Antarktis",q:"Welches Land hat Anteile an der Antarktis?",o:["Norwegen","Kanada","Schweden","Österreich"],a:0},
+{t:"Station B: Antarktis",q:"Wann wurde der Antarktisvertrag beschlossen?",o:["1959","1919","1989","2009"],a:0},
+{t:"Station B: Antarktis",q:"Was besagt der Antarktisvertrag?",o:["Nur friedliche Nutzung, vor allem Forschung","Die Antarktis gehört den USA.","Armeen dürfen dort Stützpunkte bauen.","Jedes Land darf dort Rohstoffe abbauen."],a:0},
+{t:"Station C: Klimacheck Alert",q:"Was erwartest du für das Klima in Alert?",o:["Niedrige Temperaturen und wenig Niederschlag","Hohe Temperaturen und viel Niederschlag","Hohe Temperaturen und wenig Niederschlag","Niedrige Temperaturen und sehr viel Regen"],a:0},
+{t:"Station C: Klimacheck Alert",q:"Wie wird im Klimadiagramm der Niederschlag gezeigt?",o:["Als blaue Säulen in mm","Als rote Linie in °C","Als blaue Linie in °C","Als rote Säulen in km"],a:0},
+{t:"Station C: Klimacheck Alert",q:"Was zählt zum Niederschlag?",o:["Regen und Schnee","Nur Regen","Nur Wind","Nur Wolken"],a:0},
+{t:"Station C: Klimacheck Alert",q:"Wärmster Monat in Alert – und was ist dann?",o:["Juli – Polartag","Januar – Polarnacht","Juli – Polarnacht","Dezember – Polartag"],a:0},
+{t:"Station D: Polartag und Polarnacht",q:"Was ist der Polartag?",o:["Die Sonne geht 24 Stunden nicht unter.","Die Sonne geht den ganzen Tag nicht auf.","Der kürzeste Tag des Jahres.","Ein Feiertag in Norwegen."],a:0},
+{t:"Station D: Polartag und Polarnacht",q:"Was passiert in der Polarnacht?",o:["Die Sonne geht auch mittags nicht auf.","Es ist auch um Mitternacht hell.","Die Nacht dauert nur eine Stunde.","Es wird nie kälter als 0 °C."],a:0},
+{t:"Station D: Polartag und Polarnacht",q:"Warum gibt es Polartag und Polarnacht?",o:["Weil die Erdachse schräg steht.","Weil sich die Erde nicht dreht.","Weil der Mond die Sonne verdeckt.","Weil die Erde im Winter weit weg ist."],a:0},
+{t:"Station E: Die Nenzen",q:"Wer sind die Nenzen?",o:["Rentierhirten in Nordrussland","Forscher in der Antarktis","Fischer aus Norwegen","Bergleute aus Kanada"],a:0},
+{t:"Station E: Die Nenzen",q:"Wo liegt die Halbinsel Jamal?",o:["Im Nordwesten Sibiriens (Russland)","Im Süden Grönlands","Im Norden Kanadas","In der Antarktis"],a:0},
+{t:"Station E: Die Nenzen",q:"Warum ist das Leben der Nenzen bedroht?",o:["Gasförderung zerstört das Weideland.","Kinder dürfen nicht zur Schule.","In der Tundra gibt es keine Tiere.","Die Sonne scheint dort nie."],a:0},
+{t:"Station F: Schatzkammer Sibiriens",q:"Bodenschätze im Norden Russlands?",o:["Erdgas, Erdöl und Nickel","Kakao, Kaffee und Baumwolle","Nur Sand und Kies","Keine, der Boden ist gefroren"],a:0},
+{t:"Station F: Schatzkammer Sibiriens",q:"Wofür wird Erdgas zum Beispiel genutzt?",o:["Zum Heizen und für Strom","Als Trinkwasser","Zum Bau von Zelten","Als Futter für Rentiere"],a:0},
+{t:"Station G: Die Arktis taut",q:"Was ist ein Permafrostboden?",o:["Boden, der jahrelang durchgehend gefroren ist","Boden, der nur im Winter friert","Eis, das auf dem Meer schwimmt","Ein Gletscher in den Alpen"],a:0},
+{t:"Station G: Die Arktis taut",q:"Was passiert, wenn Permafrost auftaut?",o:["Häuser, Straßen und Leitungen sacken ab.","Es wachsen plötzlich Palmen.","Der Boden wird härter.","Die Polarnacht wird länger."],a:0},
+{t:"Station G: Die Arktis taut",q:"Folge des Auftauens fürs Weltklima?",o:["Treibhausgase entweichen, es wird wärmer.","Die Erde kühlt ab.","Das Ozonloch schließt sich.","Keine, das betrifft nur die Arktis."],a:0}
+];
+const N=BASE.length;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q=[];
+const AREAS=[...new Set(BASE.map(q=>q.t))];
+const cnt=t=>BASE.filter(q=>q.t===t).length;
+function mix(){Q=AREAS.flatMap(t=>shuf(BASE.filter(q=>q.t===t))).map(q=>{const idx=shuf([0,1,2,3]);return {t:q.t,q:q.q,o:idx.map(k=>q.o[k]),a:idx.indexOf(q.a)}})}
+const GR=[["1",18,20],["2",15,17],["3",12,14],["4",8,11],["5",4,7],["6",0,3]];
+const ans=Array(N).fill(-1);let cur=0,name="";
+const app=document.getElementById("app");const L="ABCD";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const head='<header><h1>Test Erdkunde · Kalte Zone</h1><p>Stationenarbeit Polarräume, Stationen A bis G · '+N+' Fragen · 1 Punkt je Frage · 20 Minuten</p></header>';
+function start(){
+  app.innerHTML=head+'<div class="card"><label class="n" for="nm">Dein Name</label><input type="text" id="nm" autocomplete="name" value="'+esc(name)+'"><h2 style="margin-top:16px">Themenbereiche</h2><ol class="areas">'+AREAS.map(t=>'<li><span>'+esc(t)+'</span><span>'+cnt(t)+' Punkte</span></li>').join("")+'</ol><p style="color:var(--muted);font-size:15px;margin:12px 0 16px">Du hast 20 Minuten Zeit. Die Bereiche kommen nacheinander, innerhalb eines Bereichs erscheinen Fragen und Antworten bei jedem in einer anderen Reihenfolge. Pro Frage ist genau eine Antwort richtig. Du kannst zurückgehen und Antworten ändern. Am Ende siehst du deine Punkte, die Note und die richtigen Lösungen. Dein Ergebnis schickst du danach als Screenshot per Teams an deine Lehrkraft.</p><button id="go">Test starten</button><p class="msg bad" id="ne" hidden>Bitte trage zuerst deinen Namen ein.</p></div>';
+  document.getElementById("go").onclick=()=>{name=document.getElementById("nm").value.trim();if(!name){document.getElementById("ne").hidden=false;document.getElementById("nm").focus();return}mix();ans.fill(-1);cur=0;ask()};
+}
+function ask(){
+  const q=Q[cur];
+  app.innerHTML=head+'<div class="meta"><span>Frage '+(cur+1)+' von '+N+'</span><span>'+ans.filter(a=>a>=0).length+' beantwortet</span></div><div class="bar"><i style="width:'+(cur/N*100)+'%"></i></div>'+
+  '<div class="card"><p class="topic">Bereich '+(AREAS.indexOf(q.t)+1)+' von '+AREAS.length+' · '+esc(q.t)+'</p><p class="q">'+esc(q.q)+'</p><div class="opts" role="radiogroup">'+
+  q.o.map((o,k)=>'<button class="opt'+(ans[cur]===k?' sel':'')+'" role="radio" aria-checked="'+(ans[cur]===k)+'" data-k="'+k+'"><b>'+L[k]+'</b><span>'+esc(o)+'</span></button>').join("")+'</div></div>'+
+  '<div class="nav"><button class="ghost" id="bk"'+(cur===0?' disabled':'')+'>Zurück</button><button id="nx"'+(ans[cur]<0?' disabled':'')+'>'+(cur===N-1?'Abgeben':'Weiter')+'</button></div>';
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ans[cur]=+b.dataset.k;ask()});
+  document.getElementById("bk").onclick=()=>{cur--;ask()};
+  document.getElementById("nx").onclick=()=>{if(cur===N-1)finish();else{cur++;ask()}};
+  window.scrollTo(0,0);
+}
+function finish(){
+  const first=ans.findIndex(a=>a<0);
+  if(first>=0){cur=first;ask();return}
+  const pts=Q.reduce((s,q,i)=>s+(ans[i]===q.a?1:0),0);
+  const g=GR.find(r=>pts>=r[1]&&pts<=r[2])[0];
+  const now=new Date();const when=now.toLocaleDateString("de-DE")+", "+now.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr";
+  const tbl='<div class="scroll"><table><tr><th>Note</th>'+GR.map(r=>'<th>'+r[0]+'</th>').join("")+'</tr><tr><td><b>Punkte</b></td>'+GR.map(r=>'<td'+(r[0]===g?' class="me"':'')+'>'+r[2]+'–'+r[1]+'</td>').join("")+'</tr></table></div>';
+  const per=AREAS.map(t=>{let p=0,m=0;Q.forEach((q,i)=>{if(q.t===t){m++;if(ans[i]===q.a)p++}});return {t,p,m}});
+  const ptbl='<h2 style="margin-top:16px">Punkte nach Bereichen</h2><div class="per">'+per.map((x,k)=>'<div class="prow"><span class="pn">'+(k+1)+'. '+esc(x.t)+'</span><span class="pv">'+x.p+' / '+x.m+'</span><div class="pbar"><i style="width:'+(x.p/x.m*100)+'%"></i></div></div>').join("")+'</div>';
+  const rev=Q.map((q,i)=>{const ok=ans[i]===q.a;return (i===0||Q[i-1].t!==q.t?'<h3 class="ah">Bereich '+(AREAS.indexOf(q.t)+1)+': '+esc(q.t)+'</h3>':'')+'<div class="r '+(ok?'ok':'bad')+'"><h3>'+(i+1)+'. '+esc(q.q)+'</h3><p class="tag">'+(ok?'Richtig':'Falsch')+'</p>'+(ok?'':'<p>Deine Antwort: '+L[ans[i]]+') '+esc(q.o[ans[i]])+'</p>')+'<p>Richtig: <b>'+L[q.a]+') '+esc(q.o[q.a])+'</b></p></div>'}).join("");
+  app.innerHTML=head+'<div class="card"><p class="meta" style="margin:0 0 6px"><span>'+esc(name)+'</span><span>'+when+'</span></p><p class="score">'+pts+'<small> / '+N+' Punkte</small></p><p class="grade">Note '+g+'</p><p class="msg" style="margin-top:6px">Wissenstest Kalte Zone · Erdkunde</p>'+ptbl+'</div><div class="card" style="border:2px solid var(--accent)"><h2>So gibst du dein Ergebnis ab</h2><ol style="margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px"><li>Scrolle nach oben, sodass <b>dein Name, Datum, Punkte, Note und die Punkte nach Bereichen</b> zu sehen sind.</li><li>Mache einen <b>Screenshot</b> dieses Bildschirms.</li><li>Sende den Screenshot per <b>Teams</b> an deine Lehrkraft.</li></ol></div>'+
+  '<div class="card"><h2>Notentabelle</h2>'+tbl+'</div><div class="card"><h2>Auswertung</h2><div class="rev">'+rev+'</div></div><button class="ghost" id="re">Test noch einmal machen</button>';
+  document.getElementById("re").onclick=()=>{ans.fill(-1);cur=0;start();window.scrollTo(0,0)};
+  window.scrollTo(0,0);
+}
+start();
+}
+</script>
+</body></html>
