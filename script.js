@@ -8,6 +8,7 @@ const PAGES = [
   { href: "informatik.html", label: "Informatik" },
   { href: "sport.html", label: "Sport" },
   { href: "klassengeschehen.html", label: "Klassengeschehen 🔒" },
+  { href: "privat.html", label: "Privat 🔒" },
 ];
 
 function renderChrome() {

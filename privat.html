@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Privat · Frau KIbach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>">
+</head>
+<body class="pv">
+  <nav class="nav" id="nav"></nav>
+  <header class="page-head wrap">
+    <span class="script" style="font-size:1.8rem">nur mit Code</span>
+    <h1>Privat</h1>
+  </header>
+  <main class="wrap">
+    <form class="panel gate" id="privat-form">
+      <h2>🔒 Bitte Code eingeben</h2>
+      <input type="password" id="privat-code" inputmode="numeric" placeholder="Code" autocomplete="off" aria-label="Code" required>
+      <div class="err" aria-live="polite"></div>
+      <button class="btn" type="submit">Hereinkommen</button>
+    </form>
+    <div id="privat-inhalt" class="hidden"></div>
+  </main>
+  <footer id="footer"></footer>
+  <script src="script.js"></script>
+  <script>
+    // Der Inhalt liegt verschlüsselt in privat-daten.json (AES-GCM, Schlüssel aus dem Code).
+    // Der Code selbst steht nirgends im Quelltext.
+    {
+      const form = document.getElementById("privat-form");
+      const input = document.getElementById("privat-code");
+      const err = form.querySelector(".err");
+      const btn = form.querySelector("button");
+      const box = document.getElementById("privat-inhalt");
+      const bytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+
+      async function decrypt(code) {
+        const res = await fetch("privat-daten.json", { cache: "no-cache" });
+        if (!res.ok) throw new Error("laden");
+        const d = await res.json();
+        const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+        const key = await crypto.subtle.deriveKey(
+          { name: "PBKDF2", hash: "SHA-256", salt: bytes(d.salt), iterations: d.iterations },
+          base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+        try {
+          const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(d.iv) }, key, bytes(d.data));
+          return JSON.parse(new TextDecoder().decode(plain));
+        } catch (e) {
+          throw new Error("code");
+        }
+      }
+
+      function openItem(item) {
+        document.open();
+        document.write(item.html);
+        document.close();
+      }
+
+      function show(items) {
+        // Ein Link wie privat.html#schatzsuche öffnet den Eintrag nach dem Code sofort.
+        const direct = items.find((i) => "#" + i.id === location.hash);
+        if (direct) return openItem(direct);
+        form.classList.add("hidden");
+        box.classList.remove("hidden");
+        items.forEach((item) => {
+          const s = document.createElement("section");
+          s.className = "panel";
+          s.innerHTML = '<h2></h2><p></p><p><button class="btn" type="button">Öffnen →</button></p>';
+          s.querySelector("h2").textContent = item.title;
+          s.querySelector("p").textContent = item.text;
+          s.querySelector("button").onclick = () => openItem(item);
+          box.append(s);
+        });
+      }
+
+      async function unlock(code, silent) {
+        btn.disabled = true;
+        btn.textContent = "Einen Moment …";
+        err.textContent = "";
+        try {
+          const items = await decrypt(code);
+          try { sessionStorage.setItem("privat-code", code); } catch (e) {}
+          show(items);
+        } catch (e) {
+          if (!silent) {
+            err.textContent = e.message === "code" ? "Der Code stimmt leider nicht." : "Das hat nicht geklappt. Bist du online?";
+            input.select();
+          }
+        }
+        btn.disabled = false;
+        btn.textContent = "Hereinkommen";
+      }
+
+      form.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        unlock(input.value.trim());
+      });
+      let saved = null;
+      try { saved = sessionStorage.getItem("privat-code"); } catch (e) {}
+      if (saved) unlock(saved, true);
+    }
+  </script>
+</body>
+</html>
