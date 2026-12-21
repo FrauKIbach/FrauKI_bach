@@ -5,22 +5,20 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>07c71e12-d609-456b-a860-c1915862ade3</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.0.1.0</Version>
   <ProviderName>Word-Lernpfad</ProviderName>
   <DefaultLocale>de-DE</DefaultLocale>
   <DisplayName DefaultValue="Word-Lernpfad"/>
   <Description DefaultValue="Schritt-für-Schritt-Aufgaben zum Lernen von Word. Jede Aufgabe wird direkt im Dokument geprüft."/>
   <IconUrl DefaultValue="https://fraukibach.github.io/FrauKI_bach/word-lernpfad/assets/icon-32.png"/>
   <HighResolutionIconUrl DefaultValue="https://fraukibach.github.io/FrauKI_bach/word-lernpfad/assets/icon-64.png"/>
-  <SupportUrl DefaultValue="https://fraukibach.github.io/FrauKI_bach/word-lernpfad/"/>
+  <SupportUrl DefaultValue="https://fraukibach.github.io/FrauKI_bach/word-lernpfad/index.html"/>
+  <AppDomains>
+    <AppDomain>https://fraukibach.github.io</AppDomain>
+  </AppDomains>
   <Hosts>
     <Host Name="Document"/>
   </Hosts>
-  <Requirements>
-    <Sets DefaultMinVersion="1.3">
-      <Set Name="WordApi" MinVersion="1.3"/>
-    </Sets>
-  </Requirements>
   <DefaultSettings>
     <SourceLocation DefaultValue="https://fraukibach.github.io/FrauKI_bach/word-lernpfad/taskpane.html"/>
   </DefaultSettings>
@@ -31,14 +29,14 @@
         <DesktopFormFactor>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
-              <Group id="Lernpfad.Group">
+              <Group id="LernpfadGroup">
                 <Label resid="Group.Label"/>
                 <Icon>
                   <bt:Image size="16" resid="Icon.16"/>
                   <bt:Image size="32" resid="Icon.32"/>
                   <bt:Image size="80" resid="Icon.80"/>
                 </Icon>
-                <Control xsi:type="Button" id="Lernpfad.Button">
+                <Control xsi:type="Button" id="LernpfadButton">
                   <Label resid="Button.Label"/>
                   <Supertip>
                     <Title resid="Button.Label"/>
