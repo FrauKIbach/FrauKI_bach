@@ -199,6 +199,18 @@ header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-blo
 </style>
 
 <style>
+/* Geschenke */
+.gift{display:inline-grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border:0;background:none;vertical-align:middle;animation:wig 3s infinite;flex:none}
+.gift svg{width:34px;height:34px;filter:drop-shadow(0 0 6px #f2c14e99)}
+.gift.open{animation:none;opacity:.55}
+@keyframes wig{0%,84%,100%{transform:rotate(0)}88%{transform:rotate(-14deg)}92%{transform:rotate(12deg)}96%{transform:rotate(-6deg)}}
+.rh .gift{margin-left:auto}.row .gift{margin-left:auto}.story .gift{float:right;margin:0 0 4px 8px}
+.gh{border-left:4px solid var(--xmas);padding:8px 12px;margin:12px 0 0;background:#2b1615;border-radius:0 10px 10px 0}
+.ov .giftbig{width:120px;height:120px;margin:0 auto;display:block}
+.ov .giftbig .lid{animation:lid .8s .2s forwards cubic-bezier(.4,-0.6,.6,1.4);transform-box:view-box;transform-origin:60px 40px}
+@keyframes lid{to{transform:translate(18px,-34px) rotate(24deg)}}
+.ok{border-color:var(--neon)!important;box-shadow:0 0 0 2px #3dff8f55!important}
+.dial output.ok{color:var(--neon);box-shadow:inset 0 0 10px #3dff8f66!important}
 /* Overlays & Effekte */
 #fx{position:fixed;inset:0;pointer-events:none;z-index:30;width:100%;height:100%}
 #flash{position:fixed;inset:0;pointer-events:none;z-index:29;opacity:0}
@@ -350,8 +362,30 @@ const ROOMS=[
 const FINAL={name:'Der Ausgang',icon:'door',acc:'#e0a75e',story:'Der Schrank gleitet zur Seite – dahinter die Ausgangstür mit acht Buchstabenfeldern. Draußen fällt Schnee. Bringt eure gesammelten Buchstaben in die richtige Reihenfolge, und dann nichts wie nach Hause!',
  hints:['Das Lösungswort ist eine gute Geschenkidee fürs nächste Jahr: Was macht man auf einer Kleidertauschparty?','Das Wort beginnt mit T und endet mit EN.']};
 
+const GIFTS=[
+ ['Die Näherin bekommt den kleinsten Betrag, das Kleidergeschäft den größten. Die Marke bekommt 1,50 €, das Material 1,00 €.',
+  'Rana Plaza stürzte 2013 ein. Beim Wasser ist es die Zahl mit dem Punkt in der Mitte. Die Näherin bekam bisher 10 Cent – rechnet 1 € (= 100 Cent) dazu.'],
+ ['Die Reise: Baumwolle aus Indien → Spinnen in der Türkei → Weben in China → Färben in Tunesien (die Farbe kommt aus Polen) → Nähen in Bangladesch → Veredeln in Bulgarien. Knöpfe aus Italien, Waschanleitung aus Frankreich, Schnittmuster aus den USA.',
+  'Erst muss die Baumwolle wachsen, dann wird sie zu Garn gesponnen, dann zu Stoff gewebt, gefärbt, genäht, veredelt – und ganz zum Schluss nach Deutschland gebracht.',
+  'Es sind genauso viele Länder, wie es Stationen gab. Kontinente: Asien, Europa, Afrika und Nordamerika.'],
+ ['Die Näherinnen verdienen viel weniger als 100 € im Monat. Nach den USA kauft Deutschland am meisten. Auch teure Marken lassen in Bangladesch nähen. Achtet auch auf „Ferien“ und „Rente“!',
+  'Alles, was Wasser, Flüsse, Plastik oder Transport betrifft, gehört zur Umwelt. Lohn, Arbeitszeit, Einsturz und Schule betreffen die Menschen.'],
+ ['Rabattcode = ein Code mit Prozenten. FOMO = Zeitdruck („nur noch …“). Affiliate-Link = Lena verdient an jedem Kauf mit. Freundin-Effekt = „wie eure große Schwester“. Schleichwerbung = bezahlt, aber nicht gekennzeichnet.',
+  'Das Wort beginnt mit A und hat 7 Buchstaben.'],
+ ['Die ersten beiden Lücken sind eine Farbe und ein Wort aus dem Badezimmer. „klima“ + „freundlich“. Die vage Werbung nutzt „vage“ Wörter, und das letzte Wort heißt „nachhaltig“.',
+  'A = Wörter ohne Erklärung, B = Bilder, C = winziger Anteil, D = Siegel, E = Versprechen für die Zukunft, F = es fehlt etwas Wichtiges.'],
+ ['Die echten Siegel heißen GOTS, Grüner Knopf, Fairtrade – und eins hat einen Engel im Namen.',
+  'Sucht in jeder Aussage das Schlüsselwort: „eco“ → vage, „glaubt man uns“ → keine Belege, Siegel → Siegel, Färben/Nähen → Lieferkette, wer näht → Menschen, 12 von 4.000 → Anteil, 500 Styles → Menge, „verraten wir später“ → ehrlich.'],
+ ['Ganz oben: neu kaufen. Darunter: gebraucht kaufen. Ganz unten: nutzen, was man hat. Direkt darüber: upcyceln & reparieren.',
+  'Bei der Herstellung entstehen 80 bis 90 %. Für Tragen und Waschen bleibt der Rest: 10 bis 20 %.'],
+ ['Lange tragen → 1. Geflickt, upgecycelt, repariert → 2. Geliehen, getauscht → 3. Flohmarkt, Online-Plattform → 4. Neu gekauft → 5.',
+  'Achtet auf das Siegel und darauf, wie lange ein Teil getragen wird.']];
+ROOMS.forEach((r,i)=>r.stages.forEach((st,j)=>st.gift=GIFTS[i][j]));
+FINAL.gift='Was macht man auf einer Kleidertauschparty? T _ _ _ _ _ E N';
+const GIFT_SVG=o=>`<svg viewBox="0 0 120 120" class="${o?'giftbig':''}"><rect x="18" y="52" width="84" height="56" rx="6" fill="#e8413c"/><rect x="54" y="52" width="12" height="56" fill="#f2c14e"/><g class="lid"><rect x="12" y="38" width="96" height="18" rx="5" fill="#ff5a52"/><rect x="54" y="38" width="12" height="18" fill="#f2c14e"/><path d="M60 38c-10-18-30-16-26-4 3 8 26 4 26 4zm0 0c10-18 30-16 26-4-3 8-26 4-26 4z" fill="none" stroke="#f2c14e" stroke-width="6"/></g></svg>`;
+
 /* ---------- Zustand ---------- */
-const fresh=()=>({stage:0,step:0,team:'',start:0,end:0,pen:0,hints:{},errors:0,letters:[],sound:true});
+const fresh=()=>({stage:0,step:0,team:'',start:0,end:0,pen:0,hints:{},errors:0,letters:[],sound:true,gifts:{}});
 let S=fresh(),L={};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 window.claude?.hot?.snapshot?.(()=>S);
@@ -435,13 +469,20 @@ function mapSVG(route){
 }
 
 /* ---------- Mechaniken ---------- */
+const isOk=(i,v)=>!!(L.ok&&v!=null&&L.ok[i]===v);
+const OKS={
+ match:st=>{const o={};st.items.forEach((_,i)=>{if(L.a[i]===st.ans[i])o[i]=L.a[i]});return o},
+ order:st=>{const o={};L.slots.forEach((v,i)=>{if(v===st.tiles[i])o[i]=v});return o},
+ dials:st=>{const o={};st.dials.forEach((d,i)=>{if(String(T.dials.val(d,L.v[i]))===String(d.a))o[i]=L.v[i]});return o},
+ sort:st=>{const o={};st.cards.forEach((c,i)=>{if(L.a[i]===c[1])o[i]=L.a[i]});return o},
+ cloze:st=>{const o={};L.f.forEach((w,i)=>{if(w===st.ans[i])o[i]=w});return o}};
 const T={};
 T.match={
  init:st=>({a:{},cur:0,order:st.shuffleOpts?shuffle(st.opts.map((_,i)=>i)):st.opts.map((_,i)=>i)}),
  view(st){
   const lab=o=>st.codes?st.codes[o]:st.opts[o],bon=st.wrap==='bon';
   let h=(st.head||'')+'<div class="items">'+st.items.map((t,i)=>{const o=L.a[i];
-    return `<button class="it ${L.cur===i?'sel':''}" data-act="mi" data-i="${i}"><span class="n">${bon?esc(t):i+1}</span>${bon?'':`<span class="tx">${esc(t)}</span>`}<span class="bd ${o!=null?'on':''}">${o!=null?esc(lab(o)):'?'}</span></button>`}).join('')+'</div>';
+    return `<button class="it ${L.cur===i?'sel':''} ${isOk(i,o)?'ok':''}" data-act="mi" data-i="${i}"><span class="n">${bon?esc(t):i+1}</span>${bon?'':`<span class="tx">${esc(t)}</span>`}<span class="bd ${o!=null?'on':''}">${o!=null?esc(lab(o)):'?'}</span></button>`}).join('')+'</div>';
   h=st.wrap?`<div class="${st.wrap}">${h}</div>`:h;
   const used=new Set(Object.values(L.a));
   h+=`<p class="cur">Ausgewählt: <b>${bon?'':(L.cur+1)+' – '}${esc(st.items[L.cur])}</b></p><div class="opts">`+L.order.map(o=>
@@ -454,7 +495,7 @@ T.order={
  init:st=>({slots:st.tiles.map(()=>null),sel:0,bank:shuffle(st.tiles)}),
  view(st){
   const n=st.tiles.length,idx=st.pyr?[...Array(n).keys()].reverse():[...Array(n).keys()];
-  const slot=i=>`<button class="slot ${L.slots[i]?'f':''} ${L.sel===i?'sel':''}" ${st.pyr?`style="width:${40+(n-1-i)*15}%"`:''} data-act="os" data-i="${i}"><span class="n">${i+1}</span>${L.slots[i]?esc(L.slots[i]):(st.pyr?'Stufe '+(i+1):'')}</button>`;
+  const slot=i=>`<button class="slot ${L.slots[i]?'f':''} ${L.sel===i?'sel':''} ${isOk(i,L.slots[i])?'ok':''}" ${st.pyr?`style="width:${40+(n-1-i)*15}%"`:''} data-act="os" data-i="${i}"><span class="n">${i+1}</span>${L.slots[i]?esc(L.slots[i]):(st.pyr?'Stufe '+(i+1):'')}</button>`;
   const h=st.pyr?'<p class="ends">↑ am seltensten tun</p><div class="pyr">'+idx.map(slot).join('')+'</div><p class="ends">↓ am häufigsten tun</p>':'<div class="slots">'+idx.map(slot).join('')+'</div>';
   return h+'<div class="opts">'+L.bank.map(t=>`<button data-act="ot" data-w="${esc(t)}" ${L.slots.includes(t)?'disabled':''}>${esc(t)}</button>`).join('')+'</div>';
  },
@@ -463,7 +504,7 @@ T.order={
 T.dials={
  init:st=>({v:st.dials.map(d=>d.o?0:d.min)}),
  val:(d,v)=>d.o?d.o[v]:v,
- view(st){return '<div class="dials">'+st.dials.map((d,i)=>`<div class="dial"><span>${esc(d.l)}</span><span class="w"><button data-act="dv" data-i="${i}" data-d="-1" aria-label="weniger">‹</button><output id="dv${i}">${esc(T.dials.val(d,L.v[i]))}${d.u||''}</output><button data-act="dv" data-i="${i}" data-d="1" aria-label="mehr">›</button></span></div>`).join('')+'</div>'},
+ view(st){return '<div class="dials">'+st.dials.map((d,i)=>`<div class="dial"><span>${esc(d.l)}</span><span class="w"><button data-act="dv" data-i="${i}" data-d="-1" aria-label="weniger">‹</button><output id="dv${i}" class="${isOk(i,L.v[i])?'ok':''}">${esc(T.dials.val(d,L.v[i]))}${d.u||''}</output><button data-act="dv" data-i="${i}" data-d="1" aria-label="mehr">›</button></span></div>`).join('')+'</div>'},
  check:st=>({n:st.dials.filter((d,i)=>String(T.dials.val(d,L.v[i]))===String(d.a)).length,t:st.dials.length,hide:true})
 };
 T.spot={
@@ -473,7 +514,7 @@ T.spot={
 };
 T.sort={
  init:st=>({a:{},order:shuffle(st.cards.map((_,i)=>i))}),
- view(st){return '<div class="sort">'+L.order.map(i=>`<div class="card"><span>${esc(st.cards[i][0])}</span><span class="b">${st.bins.map((b,k)=>`<button class="${L.a[i]===k?'on':''}" data-act="sb" data-i="${i}" data-k="${k}">${esc(b)}</button>`).join('')}</span></div>`).join('')+'</div>'},
+ view(st){return '<div class="sort">'+L.order.map(i=>`<div class="card ${isOk(i,L.a[i])?'ok':''}"><span>${esc(st.cards[i][0])}</span><span class="b">${st.bins.map((b,k)=>`<button class="${L.a[i]===k?'on':''}" data-act="sb" data-i="${i}" data-k="${k}">${esc(b)}</button>`).join('')}</span></div>`).join('')+'</div>'},
  check:st=>{if(Object.keys(L.a).length<st.cards.length)return{need:'Ordnet alle Karten zu.'};return{n:st.cards.filter((c,i)=>L.a[i]===c[1]).length,t:st.cards.length}}
 };
 T.select={
@@ -493,7 +534,7 @@ T.choice={
 };
 T.cloze={
  init:st=>({f:st.ans.map(()=>null),sel:0,bank:shuffle(st.ans.concat(st.extra))}),
- view(st){return '<p class="cloze">'+st.parts.map(p=>typeof p==='number'?`<button class="blank ${L.f[p]?'f':''} ${L.sel===p?'sel':''}" data-act="cb" data-i="${p}" aria-label="Lücke ${p+1}">${L.f[p]?esc(L.f[p]):'…'}</button>`:esc(p)).join('')+'</p><div class="opts">'+
+ view(st){return '<p class="cloze">'+st.parts.map(p=>typeof p==='number'?`<button class="blank ${L.f[p]?'f':''} ${L.sel===p?'sel':''} ${isOk(p,L.f[p])?'ok':''}" data-act="cb" data-i="${p}" aria-label="Lücke ${p+1}">${L.f[p]?esc(L.f[p]):'…'}</button>`:esc(p)).join('')+'</p><div class="opts">'+
    L.bank.map(w=>`<button data-act="cw" data-w="${esc(w)}" ${L.f.includes(w)?'disabled':''}>${esc(w)}</button>`).join('')+'</div>'},
  check:st=>{if(L.f.includes(null))return{need:'Es sind noch Lücken frei.'};return{n:L.f.filter((w,i)=>w===st.ans[i]).length,t:st.ans.length}}
 };
@@ -519,17 +560,21 @@ function render(anim){
       '<div class="ana">'+L.letters.map((l,i)=>`<button data-act="al" data-i="${i}" ${L.seq.includes(i)?'disabled':''}>${l}</button>`).join('')+'</div>'+
       '<div class="row" style="justify-content:center;margin-top:0"><button data-act="ab">Letzten Buchstaben zurück</button></div>';
   }else{
-    body=(r.map?`<div class="map">${mapSVG(S.step>0)}</div>`:'')+`<p class="task">${esc(st.task)}</p>`+T[st.type].view(st);
+    body=(r.map?`<div class="map">${mapSVG(S.step>0)}</div>`:'')+`<p class="task">${esc(st.task)} §G§</p>`+T[st.type].view(st);
   }
   const steps=fin||r.stages.length<2?'':'<div class="step">'+r.stages.map((_,i)=>`<b class="${i<S.step?'d':''}"></b>`).join('')+'</div>';
   const hs=r.hints.slice(0,n).map((h,i)=>`<p class="hint"><b>Tipp ${i+1}:</b> ${esc(h)}</p>`).join('');
   const hideCheck=!fin&&st.type==='spot';
+  const gk=S.stage+'-'+S.step,gOpen=!!(S.gifts&&S.gifts[gk]),gText=fin?FINAL.gift:st.gift;
+  let gpos=['head','task','row','story'][(S.stage+S.step)%4];if(gpos==='story'&&!(S.step===0||fin))gpos='task';
+  const G=w=>w===gpos?`<button class="gift ${gOpen?'open':''}" data-act="gift" aria-label="Geschenk öffnen">${GIFT_SVG(false)}</button>`:'';
+  const gh=gOpen?`<p class="gh"><b>Aus dem Geschenk:</b> ${esc(gText)}</p>`:'';
   main.innerHTML=planHTML()+`<section class="room ${anim?'in':''}" id="room" style="--acc:${r.acc}">
-   <div class="rh"><span class="ic">${IC[r.icon]}</span><div><p class="kick">${fin?'Finale':'Raum '+S.stage+' von 8'+(r.stages.length>1?' · Schloss '+(S.step+1)+' von '+r.stages.length:'')}</p><h2>${r.name}</h2></div></div>
-   ${S.step===0||fin?`<p class="story">${esc(r.story)}</p>`:''}${steps}${body}
-   <p class="msg" id="msg" aria-live="polite"></p>
+   <div class="rh"><span class="ic">${IC[r.icon]}</span><div><p class="kick">${fin?'Finale':'Raum '+S.stage+' von 8'+(r.stages.length>1?' · Schloss '+(S.step+1)+' von '+r.stages.length:'')}</p><h2>${r.name}</h2></div>${G('head')}</div>
+   ${S.step===0||fin?`<p class="story">${G('story')}${esc(r.story)}</p>`:''}${steps}${fin?G('task'):''}${body}
+   <p class="msg" id="msg" aria-live="polite"></p>${gh}
    <div class="row">${hideCheck?'':`<button class="go" data-act="check">${fin?'Tür öffnen':'Schloss prüfen'}</button>`}
-   <button data-act="hint" ${n>=r.hints.length?'disabled':''}>Tipp nehmen (+6 Min.)</button></div>${hs}</section>`;
+   <button data-act="hint" ${n>=r.hints.length?'disabled':''}>Tipp nehmen (+6 Min.)</button>${G('row')}</div>${hs}</section>`.replace('§G§',G('task'));
   if(anim)window.scrollTo({top:0,behavior:RM?'auto':'smooth'});
 }
 
@@ -577,7 +622,7 @@ function intro(){
   <div><div class="tag"><span class="bow"></span><p class="to">Für meine Schwester</p><div class="lv">100 % GREEN</div><p style="margin:8px 0 0;font-weight:700">Planet Love Hoodie · eco · natürlich</p><p style="margin:4px 0 0">12,99 €</p><div class="st">ECHT?</div></div></div>
   </section>
   <div class="rules"><div><b>8 Räume</b>Kasse, Weltkarte, Filmraum, Studio, Etikettier-Halle, Labor, Pyramide, Kleiderschrank</div>
-  <div><b>18:00 Uhr</b>Weihnachtsessen! Die Uhr oben läuft schneller als die echte Zeit</div><div><b>+2 Min.</b>für jedes falsch geprüfte Schloss</div><div><b>+6 Min.</b>für jeden Tipp – nutzt sie klug</div><div><b>Ton</b>Oben rechts könnt ihr den Ton ausschalten</div></div>`;
+  <div><b>18:00 Uhr</b>Weihnachtsessen! Die Uhr oben läuft schneller als die echte Zeit</div><div><b>+2 Min.</b>für jedes falsch geprüfte Schloss</div><div><b>+6 Min.</b>für jeden Tipp – nutzt sie klug</div><div><b>Geschenke</b>In jedem Raum ist ein kleines Päckchen versteckt – darin ein kostenloser Hinweis</div><div><b>Ton</b>Oben rechts könnt ihr den Ton ausschalten</div></div>`;
 }
 
 function win(){
@@ -601,6 +646,9 @@ main.addEventListener('click',e=>{
   if(a==='reset'){const snd=S.sound;S=fresh();S.sound=snd;save();enter();return}
   if(a==='hint'){S.hints[S.stage]=(S.hints[S.stage]||0)+1;S.pen+=60;save();floatAt($('clock'),'+6 Min.','var(--kraft)');SND.tick();render();return}
   if(a==='check')return check();
+  if(a==='gift'){const gk=S.stage+'-'+S.step,txt=S.stage===9?FINAL.gift:cur().gift,was=S.gifts[gk];S.gifts[gk]=1;save();SND.good();const [x,y]=centerOf(b);burst(x,y,30,.7);
+    ov.innerHTML=`<div class="ov" role="dialog" aria-modal="true"><div style="border-color:var(--xmas);box-shadow:0 0 50px #e8413c66">${GIFT_SVG(true)}<h3>${was?'Euer Geschenk':'Ihr habt ein Geschenk gefunden!'}</h3><p>${esc(txt)}</p><button class="go" id="gclose">Danke!</button></div></div>`;
+    $('gclose').onclick=()=>{ov.innerHTML='';render()};$('gclose').focus();return}
   if(a==='sw'){const j=+b.dataset.j,tk=L.sents[i][j];
     if(tk.bad){L.found[i]=1;SND.good();const [x,y]=centerOf(b);burst(x,y,24,.6);render();
       if(Object.keys(L.found).length===st.sents.length)setTimeout(stepDone,500)}
@@ -633,7 +681,8 @@ function check(){
   const st=cur(),r=T[st.type].check(st);
   if(r.need){const m=$('msg');m.textContent=r.need;m.className='msg bad';SND.tick();return}
   if(r.n===r.t)return stepDone();
-  wrong(r.hide?'Das Schloss bleibt zu. Prüft eure Lösung noch einmal.':`Das Schloss bleibt zu: ${r.n} von ${r.t} sind richtig.`);
+  const mk=OKS[st.type];if(mk){L.ok=mk(st);render()}
+  wrong(r.hide&&!mk?'Das Schloss bleibt zu. Prüft eure Lösung noch einmal – oder sucht das Geschenk!':`Das Schloss bleibt zu: ${r.n} von ${r.t} sind richtig.${mk&&r.n?' Die richtigen sind jetzt grün markiert.':''}`);
 }
 
 /* ---------- Start ---------- */
