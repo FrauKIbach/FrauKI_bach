@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word-Lernpfad</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+:root{--ink:#121212;--mute:#4c5961;--red:#e3120b;--slate:#2e6f8e;--pan:#e3ecf0;--line:#c9d6dc;--ok:#1f7a3f;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:var(--slate);color:#fff;padding:12px 14px}
+header h1{font-size:18px;margin:0 0 6px}
+.bar{height:8px;background:#ffffff44;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;transition:width .3s}
+.ptxt{font-size:13px;margin-top:4px;opacity:.9}
+main{padding:14px}
+.mod{font-size:13px;color:var(--slate);font-weight:600;margin:0}
+h2{font-size:18px;margin:2px 0 10px}
+p{margin:0 0 10px}
+.how{background:var(--pan);padding:8px 10px;border-radius:6px;font-size:14px}
+.how b,.txt b{color:var(--red)}
+kbd{font:600 13px "Segoe UI",sans-serif;border:1px solid var(--line);border-bottom-width:3px;border-radius:4px;padding:0 5px;background:#fff}
+.b{font:600 15px "Segoe UI",sans-serif;padding:9px 16px;min-height:40px;border-radius:6px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.b.p{background:var(--red);border-color:var(--red);color:#fff}
+.b.g{background:var(--ok);border-color:var(--ok);color:#fff}
+.b:disabled{opacity:.5;cursor:wait}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.fb{padding:10px 12px;border-radius:6px;font-size:14px;margin-top:8px;display:none}
+.fb.ok{display:block;background:#e4f5ea;border:1px solid var(--ok)}
+.fb.no{display:block;background:#ffe9e7;border:1px solid var(--red)}
+.fb.un{display:block;background:#fff6d6;border:1px solid #c9a300}
+textarea{width:100%;height:120px;font:13px/1.4 "Segoe UI",sans-serif;border:1px solid var(--line);border-radius:6px;padding:8px}
+input[type=text],input[type=number]{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;width:100%;min-height:40px}
+label{font-weight:600;font-size:14px;display:block;margin-bottom:4px}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+ol{padding-left:22px;margin:8px 0;font-size:14px}
+li.d{color:var(--ok)}li.c{font-weight:700}li.l{color:#8a979e}
+.cert{border:3px double var(--slate);padding:18px;text-align:center}
+.cert .n{font-size:24px;color:var(--red);font-weight:700;margin:6px 0}
+.small{font-size:13px;color:var(--mute)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+ <h1>Word-Lernpfad</h1>
+ <div class="bar"><i id="pbar" style="width:0"></i></div>
+ <div class="ptxt" id="ptxt">Wird geladen …</div>
+</header>
+<main id="main"><p>Wird geladen …</p></main>
+
+<script>
+{
+const TEXT=`Die Honigbiene
+
+Bienen sind sehr fleißige Tiere. Ein Bienenvolk kann im Sommer bis zu 50.000 Biehnen haben. Jede Biene hat im Stock eine feste Aufgabe.
+
+So leben Bienen
+Arbeiterinnen
+Drohnen
+Königin
+
+Die Arbeiterinnen sammeln Nektar und Pollen. Die Drohnen sind die männlichen Bienen. Die Königin legt die Eier, im Frühling bis zu 2.000 am Tag.
+
+Warum Bienen wichtig sind
+Bienen fliegen von Blüte zu Blüte. Dabei tragen sie Pollen weiter. Das nennt man Bestäubung. Ohne Bestäubung würden viele Pflanzen keine Früchte bilden. Auch Äpfel, Kirschen und Erdbeeren brauchen die Blühten-Besucher.`;
+
+// ---------- Hilfsfunktionen zum Auslesen des Dokuments ----------
+const OK=m=>({ok:true,msg:m}), NO=m=>({ok:false,msg:m}), UN=m=>({ok:null,msg:m});
+const norm=t=>(t||'').replace(/\s+/g,' ').trim();
+
+async function paras(ctx){
+ const p=ctx.document.body.paragraphs;
+ p.load('items/text,items/alignment,items/styleBuiltIn,items/isListItem,items/lineSpacing,items/font/size,items/font/name,items/font/color,items/font/bold');
+ await ctx.sync();
+ return p.items;
+}
+const find=(ps,f)=>ps.find(p=>f(norm(p.text)));
+const title=ps=>find(ps,t=>t==='Die Honigbiene');
+async function search(ctx,txt,props){
+ const r=ctx.document.body.search(txt,{matchCase:true});
+ r.load('items/text,'+props);
+ await ctx.sync();
+ return r.items;
+}
+async function ooxml(ctx,rangeLike){const o=rangeLike.getOoxml();await ctx.sync();return o.value||''}
+const black=c=>!c||/^#?0{6}$/i.test(c)||/automatic/i.test(c);
+const needTitle=()=>NO('Ich finde die Zeile „Die Honigbiene“ nicht. Hast du sie verändert? Sie muss genau so heißen.');
+
+// ---------- Aufgaben ----------
+// m: Modul, t: Titel, x: Aufgabe, w: wo, c: Prüffunktion (ctx, st) => Ergebnis
+const T=[
+{m:'Text schreiben',t:'Übungstext einfügen',x:'Klicke unten in das Feld mit dem Übungstext und drücke <kbd>Strg</kbd> + <kbd>A</kbd> (alles markieren) und dann <kbd>Strg</kbd> + <kbd>C</kbd> (kopieren). Klicke danach in dein Word-Dokument und drücke <kbd>Strg</kbd> + <kbd>V</kbd> (einfügen).',w:'In die weiße Seite klicken, dann <kbd>Strg</kbd> + <kbd>V</kbd>',extra:'text',
+ c:async ctx=>{const b=ctx.document.body;b.load('text');await ctx.sync();const t=norm(b.text);return t.includes('Die Honigbiene')&&t.includes('Bestäubung')&&t.includes('Drohnen')?OK('Super, der Text ist da!'):NO('Der Übungstext ist noch nicht vollständig im Dokument. Kopiere ihn noch einmal komplett.')}},
+{m:'Text schreiben',t:'Eine eigene Zeile schreiben',x:'Klicke ganz ans Ende des Textes. Drücke <kbd>Enter</kbd> für einen neuen Absatz und schreibe: <b>Geschrieben von</b> und deinen Vornamen.',w:'<kbd>Enter</kbd> macht einen neuen Absatz',
+ c:async(ctx,st)=>{const ps=await paras(ctx);const p=find(ps,t=>/^Geschrieben von \S+/i.test(t));if(!p)return NO('Ich finde keine Zeile, die mit „Geschrieben von“ und deinem Namen beginnt.');st.author=norm(p.text).replace(/^Geschrieben von /i,'');return OK('Hallo '+st.author+'! Weiter geht’s.')}},
+{m:'Text schreiben',t:'Ein Wort löschen',x:'Lösche im ersten Absatz das Wort <b>sehr</b>, sodass dort steht: „Bienen sind fleißige Tiere.“ Tipp: Doppelklick auf das Wort markiert es, dann <kbd>Entf</kbd>. Falls etwas schiefgeht: <kbd>Strg</kbd> + <kbd>Z</kbd> macht den letzten Schritt rückgängig.',w:'Doppelklick auf das Wort, dann <kbd>Entf</kbd>',
+ c:async ctx=>{const b=ctx.document.body;b.load('text');await ctx.sync();const t=norm(b.text);if(t.includes('sind sehr fleißige'))return NO('Das Wort „sehr“ steht noch im Text.');return t.includes('Bienen sind fleißige Tiere')?OK('Richtig gelöscht!'):NO('Im ersten Absatz sollte jetzt „Bienen sind fleißige Tiere.“ stehen. Ist noch ein Leerzeichen zu viel oder fehlt etwas? Nutze sonst Strg + Z.')}},
+{m:'Text schreiben',t:'Einen Satz verschieben',x:'Markiere den Satz „Jede Biene hat im Stock eine feste Aufgabe.“ und drücke <kbd>Strg</kbd> + <kbd>X</kbd> (ausschneiden). Klicke dann ganz an den Anfang des Absatzes, vor „Bienen sind …“, und drücke <kbd>Strg</kbd> + <kbd>V</kbd>.',w:'<kbd>Strg</kbd> + <kbd>X</kbd> ausschneiden, <kbd>Strg</kbd> + <kbd>V</kbd> einfügen',
+ c:async ctx=>{const ps=await paras(ctx);const p=find(ps,t=>t.includes('fleißige Tiere'));if(!p)return NO('Ich finde den ersten Absatz nicht mehr.');const t=norm(p.text);if((t.match(/Jede Biene hat im Stock/g)||[]).length>1)return NO('Der Satz steht jetzt zweimal da. Du hast wohl Strg + C statt Strg + X benutzt. Lösche einen davon.');return t.startsWith('Jede Biene hat im Stock eine feste Aufgabe.')?OK('Perfekt verschoben!'):NO('Der Absatz soll mit „Jede Biene hat im Stock eine feste Aufgabe.“ beginnen.')}},
+
+{m:'Formatieren',t:'Schriftgröße ändern',x:'Markiere die erste Zeile „Die Honigbiene“. Wähle im Reiter <b>Start</b> beim Schriftgrad (Feld mit der Zahl) mindestens <b>24</b>.',w:'Reiter <b>Start</b> → <b>Schriftgrad</b>',
+ c:async ctx=>{const p=title(await paras(ctx));if(!p)return needTitle();const s=p.font.size;return s>=24?OK('Schriftgröße '+s+', sehr gut!'):NO(s?'Die Überschrift hat Größe '+s+'. Sie soll mindestens 24 sein.':'Die Überschrift hat unterschiedliche Größen. Markiere die ganze Zeile.')}},
+{m:'Formatieren',t:'Schriftart ändern',x:'Lass die Überschrift markiert und wähle eine andere Schriftart, zum Beispiel <b>Arial Black</b> oder <b>Georgia</b>.',w:'Reiter <b>Start</b> → <b>Schriftart</b>',
+ c:async ctx=>{const p=title(await paras(ctx));if(!p)return needTitle();const n=p.font.name;if(!n)return NO('Die Überschrift hat gemischte Schriftarten. Markiere die ganze Zeile und wähle eine Schriftart.');return /^(Aptos|Calibri|Aptos Display|Calibri Light|Times New Roman)$/i.test(n)?NO('Die Überschrift hat noch die Standardschrift ('+n+'). Wähle eine andere.'):OK('Schriftart „'+n+'“, schick!')}},
+{m:'Formatieren',t:'Fett und kursiv',x:'Mache das Wort <b>Bestäubung</b> <b>fett</b> (Knopf <b>F</b>) und das Wort <b>Königin</b> <i>kursiv</i> (Knopf <b>K</b>). Es reicht, wenn das Wort einmal so formatiert ist.',w:'Reiter <b>Start</b> → <b>F</b> und <b>K</b>',
+ c:async ctx=>{const a=await search(ctx,'Bestäubung','items/font/bold');const k=await search(ctx,'Königin','items/font/italic');const fa=a.some(r=>r.font.bold===true),fk=k.some(r=>r.font.italic===true);if(fa&&fk)return OK('Beides richtig!');return NO([fa?'':'„Bestäubung“ ist noch nicht fett.',fk?'':'„Königin“ ist noch nicht kursiv.'].join(' '))}},
+{m:'Formatieren',t:'Schriftfarbe',x:'Markiere die Überschrift „Die Honigbiene“ und gib ihr eine Farbe. Klicke dazu auf den kleinen Pfeil neben dem <b>A mit Farbbalken</b>.',w:'Reiter <b>Start</b> → <b>Schriftfarbe</b>',
+ c:async ctx=>{const p=title(await paras(ctx));if(!p)return needTitle();const c=p.font.color;if(c===null||c==='')return NO('Die Überschrift hat mehrere Farben. Markiere die ganze Zeile.');return black(c)?NO('Die Überschrift ist noch schwarz.'):OK('Farbe gesetzt!')}},
+{m:'Formatieren',t:'Textmarker',x:'Markiere den ganzen Satz „Das nennt man Bestäubung.“ und hinterlege ihn mit dem <b>Textmarker</b> (Stift mit gelbem Balken).',w:'Reiter <b>Start</b> → <b>Texthervorhebungsfarbe</b>',
+ c:async ctx=>{const r=await search(ctx,'Das nennt man','items/font/highlightColor');return r.some(x=>x.font.highlightColor)?OK('Gut hervorgehoben!'):NO('Der Satz „Das nennt man Bestäubung.“ ist noch nicht (komplett) hervorgehoben.')}},
+
+{m:'Absätze',t:'Zentrieren',x:'Klicke in die Überschrift „Die Honigbiene“ und klicke auf <b>Zentriert</b>.',w:'Reiter <b>Start</b> → <b>Zentriert</b>',
+ c:async ctx=>{const p=title(await paras(ctx));if(!p)return needTitle();return p.alignment==='Centered'?OK('Steht schön in der Mitte!'):NO('Die Überschrift ist noch nicht zentriert.')}},
+{m:'Absätze',t:'Blocksatz',x:'Klicke in den ersten Absatz (der mit „Jede Biene …“ beginnt) und wähle <b>Blocksatz</b>.',w:'Reiter <b>Start</b> → <b>Blocksatz</b>',
+ c:async ctx=>{const p=find(await paras(ctx),t=>t.includes('fleißige Tiere'));if(!p)return NO('Ich finde den ersten Absatz nicht.');return p.alignment==='Justified'?OK('Blocksatz, wie in der Zeitung!'):NO('Der erste Absatz hat noch keinen Blocksatz.')}},
+{m:'Absätze',t:'Aufzählung',x:'Markiere die drei Zeilen „Arbeiterinnen“, „Drohnen“ und „Königin“ und klicke auf <b>Aufzählungszeichen</b> oder <b>Nummerierung</b>.',w:'Reiter <b>Start</b> → <b>Aufzählungszeichen</b>',
+ c:async ctx=>{const ps=await paras(ctx);const w=['Arbeiterinnen','Drohnen','Königin'].map(x=>find(ps,t=>t===x));if(w.some(x=>!x))return NO('Ich finde die drei einzelnen Zeilen „Arbeiterinnen“, „Drohnen“, „Königin“ nicht mehr.');return w.every(x=>x.isListItem)?OK('Liste erstellt!'):NO('Noch nicht alle drei Zeilen sind Teil der Liste.')}},
+{m:'Absätze',t:'Zeilenabstand',x:'Markiere den ganzen Text mit <kbd>Strg</kbd> + <kbd>A</kbd>. Klicke auf <b>Zeilen- und Absatzabstand</b> und wähle <b>1,5</b>.',w:'Reiter <b>Start</b> → <b>Zeilen- und Absatzabstand</b>',
+ c:async ctx=>{const p=find(await paras(ctx),t=>t.includes('fleißige Tiere'));if(!p)return NO('Ich finde den ersten Absatz nicht.');return p.lineSpacing>=17?OK('Der Text ist jetzt luftiger.'):NO('Der Zeilenabstand ist noch zu klein. Wähle 1,5.')}},
+
+{m:'Gliederung',t:'Formatvorlage „Titel“',x:'Klicke in „Die Honigbiene“ und wähle bei den <b>Formatvorlagen</b> die Vorlage <b>Titel</b>. (Deine Farbe darf sich dabei ändern.)',w:'Reiter <b>Start</b> → <b>Formatvorlagen</b> → Titel',
+ c:async ctx=>{const p=title(await paras(ctx));if(!p)return needTitle();return p.styleBuiltIn==='Title'?OK('Formatvorlage „Titel“ erkannt!'):NO('Die Überschrift hat noch nicht die Formatvorlage „Titel“.')}},
+{m:'Gliederung',t:'Überschrift 1',x:'Gib „So leben Bienen“ und „Warum Bienen wichtig sind“ die Formatvorlage <b>Überschrift 1</b>. Danach kannst du im Reiter <b>Ansicht</b> den <b>Navigationsbereich</b> öffnen und siehst deine Gliederung.',w:'Reiter <b>Start</b> → <b>Formatvorlagen</b> → Überschrift 1',
+ c:async ctx=>{const ps=await paras(ctx);const h=['So leben Bienen','Warum Bienen wichtig sind'].map(x=>find(ps,t=>t===x));if(h.some(x=>!x))return NO('Ich finde die beiden Zwischenüberschriften nicht.');const miss=h.filter(x=>x.styleBuiltIn!=='Heading1').map(x=>'„'+norm(x.text)+'“');return miss.length?NO(miss.join(' und ')+' hat noch nicht Überschrift 1.'):OK('Deine Gliederung steht!')}},
+
+{m:'Bilder und Tabellen',t:'Bild einfügen',x:'Klicke an das Ende des ersten Absatzes. Öffne <b>Einfügen</b> → <b>Bilder</b> → <b>Stockbilder</b> (oder <b>Dieses Gerät</b>) und füge ein Bild einer Biene ein.',w:'Reiter <b>Einfügen</b> → <b>Bilder</b>',
+ c:async ctx=>{const ip=ctx.document.body.inlinePictures;ip.load('items');await ctx.sync();if(ip.items.length)return OK('Bild gefunden!');const x=await ooxml(ctx,ctx.document.body);return /<pic:pic|<wp:anchor/.test(x)?OK('Bild gefunden!'):NO('Ich finde noch kein Bild im Dokument.')}},
+{m:'Bilder und Tabellen',t:'Textumbruch',x:'Klicke auf das Bild. Oben erscheint der Reiter <b>Bild</b>. Wähle dort <b>Textumbruch</b> → <b>Quadrat</b>. Mach das Bild an einer <b>Ecke</b> ziehend kleiner, damit der Text gut daneben passt.',w:'Bild anklicken → Reiter <b>Bild</b> → <b>Textumbruch</b>',
+ c:async ctx=>{const x=await ooxml(ctx,ctx.document.body);if(!/<pic:pic|<wp:anchor/.test(x))return NO('Ich finde kein Bild mehr.');return /<wp:anchor[\s\S]*?<wp:wrap(Square|Tight|Through)/.test(x)?OK('Der Text fließt um das Bild!'):NO('Das Bild steht noch „mit dem Text in einer Zeile“. Wähle Textumbruch → Quadrat.')}},
+{m:'Bilder und Tabellen',t:'Tabelle einfügen',x:'Klicke ans Ende des Textes. Wähle <b>Einfügen</b> → <b>Tabelle</b> und fahre im Raster auf <b>2 × 4</b> (2 Spalten, 4 Zeilen).',w:'Reiter <b>Einfügen</b> → <b>Tabelle</b>',
+ c:async ctx=>{const t=ctx.document.body.tables;t.load('items/rowCount,items/values');await ctx.sync();const g=t.items.find(x=>x.rowCount>=4&&x.values[0].length>=2);return g?OK('Tabelle gefunden!'):NO(t.items.length?'Die Tabelle braucht mindestens 2 Spalten und 4 Zeilen.':'Ich finde noch keine Tabelle.')}},
+{m:'Bilder und Tabellen',t:'Tabelle ausfüllen',x:'Schreibe in die erste Zeile <b>Biene</b> und <b>Aufgabe</b>. Darunter je eine Zeile für <b>Arbeiterin</b>, <b>Drohne</b> und <b>Königin</b> mit ihrer Aufgabe. Mit <kbd>Tab</kbd> springst du in die nächste Zelle.',w:'In der Tabelle: <kbd>Tab</kbd> = nächste Zelle',
+ c:async ctx=>{const t=ctx.document.body.tables;t.load('items/values');await ctx.sync();for(const tb of t.items){const v=tb.values.map(r=>r.map(norm));const all=v.flat().join(' ');if(/Arbeiterin/.test(all)&&/Drohne/.test(all)&&/Königin/.test(all)){const empty=v.slice(0,4).flat().filter(c=>!c).length;return empty?NO('Es sind noch '+empty+' Zellen leer.'):OK('Tabelle komplett!')}}return NO('In der Tabelle fehlen noch Arbeiterin, Drohne oder Königin.')}},
+
+{m:'Prüfen',t:'Rechtschreibfehler',x:'Im Text sind zwei Wörter rot unterkringelt. Klicke mit der <b>rechten Maustaste</b> darauf und wähle den richtigen Vorschlag.',w:'Rechtsklick auf das rot unterkringelte Wort',
+ c:async ctx=>{const b=ctx.document.body;b.load('text');await ctx.sync();const t=b.text;const f=['Biehnen','Blühten'].filter(x=>t.includes(x));return f.length?NO(f.length===2?'Beide Fehler sind noch da.':'Ein Fehler ist noch da.'):OK('Fehlerfrei!')}},
+{m:'Prüfen',t:'Wörter zählen',x:'Öffne den Reiter <b>Überprüfen</b> und klicke auf <b>Wortanzahl</b>. Trage die Zahl der Wörter hier ein.',w:'Reiter <b>Überprüfen</b> → <b>Wortanzahl</b>',extra:'num',
+ c:async ctx=>{const n=parseInt(document.getElementById('num').value,10);if(!n)return NO('Trage zuerst die Zahl ein.');const b=ctx.document.body;b.load('text');await ctx.sync();const w=b.text.split(/\s+/).filter(x=>/[\p{L}\p{N}]/u.test(x)).length;return Math.abs(n-w)<=Math.max(5,w*.05)?OK('Stimmt, rund '+w+' Wörter!'):NO('Das passt nicht. Schau noch einmal bei Überprüfen → Wortanzahl nach.')}},
+{m:'Prüfen',t:'Kommentar schreiben',x:'Markiere das Wort „Bestäubung“. Klicke im Reiter <b>Überprüfen</b> auf <b>Neuer Kommentar</b> und schreibe eine Frage, die du noch dazu hast. Klicke auf den Pfeil zum Absenden.',w:'Reiter <b>Überprüfen</b> → <b>Neuer Kommentar</b>',
+ c:async ctx=>{if(!Office.context.requirements.isSetSupported('WordApi','1.4'))return UN('Diese Word-Version kann Kommentare nicht automatisch prüfen.');const c=ctx.document.body.getComments();c.load('items');await ctx.sync();return c.items.length?OK('Kommentar gefunden!'):NO('Ich finde noch keinen Kommentar. Hast du ihn mit dem Pfeil abgeschickt?')}},
+
+{m:'Seite und Abgabe',t:'Seitenränder',x:'Öffne den Reiter <b>Layout</b> → <b>Seitenränder</b> und wähle <b>Schmal</b>.',w:'Reiter <b>Layout</b> → <b>Seitenränder</b>',
+ c:async ctx=>{const x=await ooxml(ctx,ctx.document.body);const m=x.match(/<w:pgMar[^>]*>/g);if(!m)return UN('Die Seitenränder kann ich hier nicht auslesen.');const g=m[m.length-1],l=+(g.match(/w:left="(\d+)"/)||[])[1],r=+(g.match(/w:right="(\d+)"/)||[])[1];return l&&l<=800&&r<=800?OK('Schmale Ränder eingestellt!'):NO('Die Ränder sind noch nicht „Schmal“.')}},
+{m:'Seite und Abgabe',t:'Kopfzeile',x:'Wähle <b>Einfügen</b> → <b>Kopf- und Fußzeile</b>. Schreibe in die Kopfzeile deinen <b>Namen</b> und deine <b>Klasse</b>. Klicke danach wieder in den normalen Text.',w:'Reiter <b>Einfügen</b> → <b>Kopf- und Fußzeile</b>',
+ c:async(ctx,st)=>{const h=ctx.document.sections.getFirst().getHeader('Primary');h.load('text');await ctx.sync();const t=norm(h.text);if(t.length<3)return NO('Die Kopfzeile ist noch leer.');if(st.author&&!t.toLowerCase().includes(st.author.split(' ')[0].toLowerCase()))return NO('In der Kopfzeile fehlt dein Name ('+st.author+').');return OK('Kopfzeile: „'+t+'“')}},
+{m:'Seite und Abgabe',t:'Seitenzahlen',x:'Wähle <b>Einfügen</b> → <b>Seitenzahlen</b> und eine Position unten in der Mitte.',w:'Reiter <b>Einfügen</b> → <b>Seitenzahlen</b>',
+ c:async ctx=>{const s=ctx.document.sections.getFirst();const parts=[s.getFooter('Primary'),s.getHeader('Primary')].map(r=>r.getOoxml());await ctx.sync();return parts.some(o=>/PAGE/.test(o.value))?OK('Seitenzahl gefunden!'):NO('Ich finde noch keine Seitenzahl.')}},
+{m:'Seite und Abgabe',t:'Mit der Lehrkraft teilen',x:'Klicke oben rechts auf <b>Teilen</b>. Gib den Namen deiner Lehrkraft ein und klicke auf <b>Senden</b>.',w:'Oben rechts → <b>Teilen</b>',
+ c:async()=>UN('Das Teilen kann Word nicht selbst prüfen. Deine Lehrkraft sieht, ob dein Dokument angekommen ist.')}
+];
+
+// ---------- Zustand (wird im Dokument gespeichert) ----------
+let S={i:0,author:'',name:''};
+const KEY='wordLernpfad';
+function load(){try{const v=Office.context.document.settings.get(KEY);if(v)S=Object.assign(S,typeof v==='string'?JSON.parse(v):v)}catch(e){}}
+function save(){try{Office.context.document.settings.set(KEY,S);Office.context.document.settings.saveAsync()}catch(e){}}
+
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function top(){$('pbar').style.width=(S.i/T.length*100)+'%';$('ptxt').textContent=S.i>=T.length?'Alle '+T.length+' Aufgaben geschafft!':'Aufgabe '+(S.i+1)+' von '+T.length}
+
+function list(){return `<details><summary>Alle Aufgaben</summary><ol>${T.map((t,i)=>`<li class="${i<S.i?'d':i===S.i?'c':'l'}">${esc(t.t)}${i<S.i?' ✓':i>S.i?' 🔒':''}</li>`).join('')}</ol><p class="small">Gesperrte Aufgaben werden frei, sobald die vorherige richtig gelöst ist.</p><button class="b" id="reset" type="button">Von vorne beginnen</button></details>`}
+
+function render(){
+ top();
+ if(S.i>=T.length){
+  const d=new Date().toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+  $('main').innerHTML=`<div class="cert"><div class="small">Abschlusskarte</div><div class="n">${esc(S.author||'Word-Profi')}</div><p>hat alle ${T.length} Aufgaben des Word-Lernpfads gelöst.</p><p class="small">${d}</p></div><p style="margin-top:14px">Klasse! Jetzt bist du bereit für dein eigenes Projekt.</p>${list()}`;
+  return;
+ }
+ const t=T[S.i],firstOfMod=S.i===0||T[S.i-1].m!==t.m;
+ $('main').innerHTML=`<p class="mod">${esc(t.m)}</p><h2>${esc(t.t)}</h2><p class="txt">${t.x}</p><p class="how">So findest du es: ${t.w}</p>
+ ${t.extra==='text'?`<label for="src">Übungstext</label><textarea id="src" readonly>${esc(TEXT)}</textarea>`:''}
+ ${t.extra==='num'?`<label for="num">Anzahl der Wörter</label><input type="number" id="num" inputmode="numeric">`:''}
+ <div class="btns"><button class="b p" type="button" id="chk">Prüfen</button></div><div class="fb" id="fb" role="status"></div>${list()}`;
+}
+
+async function check(){
+ const btn=$('chk'),fb=$('fb');btn.disabled=true;btn.textContent='Prüfe …';
+ let r;
+ try{r=await Word.run(ctx=>T[S.i].c(ctx,S))}catch(e){r=UN('Die Prüfung hat nicht geklappt ('+(e.message||e)+').')}
+ btn.disabled=false;btn.textContent='Nochmal prüfen';
+ fb.className='fb '+(r.ok===true?'ok':r.ok===false?'no':'un');
+ fb.innerHTML=esc(r.msg)+(r.ok===true?'<div class="btns"><button class="b g" type="button" id="next">Weiter</button></div>':r.ok===null?'<div class="btns"><button class="b" type="button" id="next">Ich habe es erledigt, weiter</button></div>':'');
+ save();
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='chk')check();
+ if(b.id==='next'){S.i++;save();render();window.scrollTo(0,0)}
+ if(b.id==='reset'){if(b.dataset.s){S={i:0,author:'',name:''};save();render()}else{b.dataset.s=1;b.textContent='Wirklich alles zurücksetzen? Nochmal klicken'}}
+});
+document.addEventListener('focusin',e=>{if(e.target.id==='src')e.target.select()});
+
+Office.onReady(info=>{
+ if(info.host!==Office.HostType.Word){$('main').innerHTML='<p>Dieses Add-in funktioniert nur in Word.</p>';return}
+ load();render();
+});
+}
+</script>
+</body>
+</html>
