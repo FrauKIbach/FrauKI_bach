@@ -13,21 +13,11 @@
 <body class="hw">
   <nav class="nav" id="nav"></nav>
   <header class="page-head wrap">
-    <span class="script" style="font-size:1.8rem">rund um Küche & Alltag</span>
+    <span class="script" style="font-size:1.8rem">Modul Fast Fashion</span>
     <h1>Hauswirtschaft</h1>
-    <p>Teste dein Wissen über Ernährung, Lebensmittel und Hygiene in der Küche.</p>
+    <p>Wer zahlt den Preis für unsere Kleidung? Teste dein Wissen rund um Fast Fashion, Greenwashing und nachhaltigen Kleiderkauf.</p>
   </header>
   <main class="wrap">
-    <section class="panel">
-      <h2>Wo wird es gelagert?</h2>
-      <p class="hint">Ordne die Lebensmittel dem richtigen Lagerort zu.</p>
-      <div id="sorter"></div>
-    </section>
-    <section class="panel">
-      <h2>Lernkarten: Küchenbegriffe</h2>
-      <p class="hint">Tippe auf eine Karte, um sie umzudrehen.</p>
-      <div class="flashcards" id="cards"></div>
-    </section>
     <section class="panel">
       <h2>🎄 Escape Room: Weihnachten im grünen Lager</h2>
       <p class="hint">Fast Fashion, Greenwashing und nachhaltiger Kleiderkauf – löst an Heiligabend acht Rätselräume und schafft es rechtzeitig zum Weihnachtsessen.</p>
@@ -36,20 +26,5 @@
   </main>
   <footer id="footer"></footer>
   <script src="script.js"></script>
-  <script>
-    mountSorter(document.getElementById("sorter"), [
-      { text: "Milch", bin: "Kühlschrank" }, { text: "Joghurt", bin: "Kühlschrank" }, { text: "Butter", bin: "Kühlschrank" },
-      { text: "Nudeln", bin: "Vorratsschrank" }, { text: "Mehl", bin: "Vorratsschrank" }, { text: "Reis", bin: "Vorratsschrank" },
-      { text: "Fischstäbchen", bin: "Gefrierfach" }, { text: "Speiseeis", bin: "Gefrierfach" }, { text: "Tiefkühlerbsen", bin: "Gefrierfach" },
-    ], ["Kühlschrank", "Vorratsschrank", "Gefrierfach"]);
-    mountFlashcards(document.getElementById("cards"), [
-      { front: "Blanchieren", back: "Lebensmittel kurz in kochendes Wasser geben und dann in Eiswasser abschrecken." },
-      { front: "Julienne", back: "Gemüse in sehr feine, lange Streifen schneiden." },
-      { front: "Garziehen", back: "Bei knapp unter 100 °C sanft garen, das Wasser kocht nicht sprudelnd." },
-      { front: "Mise en Place", back: "Vor dem Kochen alle Zutaten und Geräte bereitstellen." },
-      { front: "Dünsten", back: "Garen im eigenen Saft mit wenig Flüssigkeit und Deckel." },
-      { front: "Abschmecken", back: "Am Ende probieren und mit Gewürzen nachwürzen." },
-    ]);
-  </script>
 </body>
 </html>
