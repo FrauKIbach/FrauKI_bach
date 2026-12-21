@@ -154,6 +154,9 @@ header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-blo
 .pyr{display:grid;gap:6px;justify-items:center}
 .pyr .slot{justify-content:center;border-radius:8px}
 .pyr .slot .n{display:none}
+.lvl{display:flex;align-items:center;justify-content:center;min-height:48px;border:2px dashed #3b4848;border-radius:8px;padding:6px 10px;font-weight:700;color:var(--dim);text-align:center}
+.lvl.f{border-style:solid;border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,#0f1616);color:var(--ink)}
+.lvl.next{border-color:var(--acc);color:var(--acc);animation:pulse 1.4s infinite}
 .ends{text-align:center;font-weight:700;color:var(--dim);font-size:14px;margin:4px 0}
 /* Räder */
 .dials{display:grid;gap:12px}
@@ -236,9 +239,10 @@ header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-blo
 {
 const $=id=>document.getElementById(id);
 const main=$('main'),ov=$('ov');
-const KEY='gw-escape-xmas-v1';
+const KEY='gw-escape-xmas-v2';
 const SPEED=6;
 const WORD='TAUSCHEN';
+const DROP=['N','S','E','A','H','T','C','U'];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -274,16 +278,16 @@ const ROOMS=[
  ]},
 {name:'Die Weltkarte',icon:'globe',acc:'#5ab4ff',
  story:'Im Büro blinkt eine Lichterkette über einer Weltkarte mit leuchtenden Nadeln. Ein Zettel: „Die Reise unserer Weihnachts-Jeans – streng geheim.“ Wer die Reise rekonstruiert, findet den nächsten Buchstaben.',
- hints:['Die Baumwolle wächst in Indien, gesponnen wird in der Türkei, gewebt in China. Die Farbe kommt aus Polen, gefärbt wird in Tunesien.','Genäht wird in Bangladesch, veredelt in Bulgarien. Schnittmuster: USA, Knöpfe: Italien, Waschanleitung: Frankreich. Kontinente: Asien, Europa, Afrika, Nordamerika.'],
+ hints:['Die Baumwolle wächst in Indien, gesponnen wird in der Türkei, gewebt in China, gefärbt in Tunesien, genäht in Bangladesch – verkauft wird die Jeans in Deutschland.','Zählt die Nadeln auf der Karte: 11 Länder. Kontinente: Asien, Europa, Afrika, Nordamerika.'],
  fact:'An einer einzigen Jeans arbeiten 11 Länder auf 4 Kontinenten mit – die Jeans reist dabei um die halbe Welt.',
  map:true,
  stages:[
  {type:'match',task:'Ordnet jeder Station der Jeans das richtige Land zu.',
-  items:['Baumwollanbau und -ernte','Spinnen','Weben','Herstellung der Farbe','Färben','Vernähen','Veredeln','Schnittmuster','Knöpfe und Nieten','Waschanleitung','Reinigung, Lager und Verkauf'],
-  opts:['Indien','Türkei','China','Polen','Tunesien','Bangladesch','Bulgarien','USA','Italien','Frankreich','Deutschland'],ans:[0,1,2,3,4,5,6,7,8,9,10],shuffleOpts:true},
+  items:['Baumwollanbau und -ernte','Spinnen','Weben','Färben','Vernähen','Verkauf'],
+  opts:['Indien','Türkei','China','Tunesien','Bangladesch','Deutschland'],ans:[0,1,2,3,4,5],shuffleOpts:true},
  {type:'order',task:'Die Route leuchtet! Bringt nun die Arbeitsschritte in die richtige Reihenfolge.',
   tiles:['Baumwollanbau','Spinnen','Weben','Färben','Vernähen','Veredeln','Transport nach Deutschland']},
- {type:'dials',task:'Letztes Schloss im Büro: Wie viele Länder und Kontinente sind beteiligt?',dials:[
+ {type:'dials',task:'Letztes Schloss im Büro: Auf der Karte leuchtet für jedes beteiligte Land eine Nadel – auch für die Zulieferer von Farbe, Knöpfen, Schnittmuster und Waschanleitung. Wie viele Länder und Kontinente sind es insgesamt?',dials:[
   {l:'Beteiligte Länder',min:1,max:20,step:1,a:11},{l:'Beteiligte Kontinente',min:1,max:7,step:1,a:4}]}
  ]},
 {name:'Der Filmraum',icon:'film',acc:'#ff7a59',
@@ -339,13 +343,16 @@ const ROOMS=[
  ]},
 {name:'Die Pyramide',icon:'pyr',acc:'#ffd23d',
  story:'Hinter dem Labor: eine Halle voller zurückgeschickter Weihnachtsgeschenke vom letzten Jahr. An der Wand fünf leere Stufen einer Pyramide und ein Zahlenschloss. Darüber steht: „Was kann man tun?“',
- hints:['Ganz oben steht das, was man am seltensten tun sollte: neu kaufen. Ganz unten: das, was schon im Schrank hängt.','Von unten nach oben: nutzen, was man hat → upcyceln & reparieren → leihen & tauschen → gebraucht kaufen → neu kaufen.'],
+ hints:['Ganz oben steht das, was man am seltensten tun sollte: neu kaufen. Ganz unten: das, was schon im Schrank hängt. Beim Kummerkasten: Was nur kurz gebraucht wird, leiht man.','Von unten nach oben: nutzen, was man hat → upcyceln & reparieren → leihen & tauschen → gebraucht kaufen → neu kaufen.'],
  fact:'80 bis 90 % des Ressourcenverbrauchs entstehen bei der Herstellung, nur 10 bis 20 % beim Tragen und Waschen. Darum: möglichst wenig neu kaufen.',
  stages:[
- {type:'order',pyr:true,task:'Baut die Pyramide für nachhaltigen Konsum. Tippt eine Stufe an und dann eine Karte.',
+ {type:'build',task:'Baut die Pyramide für nachhaltigen Konsum Stein für Stein – von unten nach oben. Unten steht, was man am häufigsten tun sollte.',
   tiles:['nutzen, was man hat','upcyceln & reparieren','leihen & tauschen','gebraucht kaufen','neu kaufen']},
- {type:'dials',task:'In der Spitze der Pyramide klemmt ein Zahlenschloss: Wo entsteht der Ressourcenverbrauch von Kleidung?',dials:[
-  {l:'Herstellung: mindestens … %',min:0,max:100,step:10,a:80,u:' %'},{l:'Herstellung: höchstens … %',min:0,max:100,step:10,a:90,u:' %'},{l:'Tragen und Waschen: höchstens … %',min:0,max:100,step:10,a:20,u:' %'}]}
+ {type:'match',task:'Neben der Pyramide hängt ein „Kummerkasten“ mit Zetteln von Jugendlichen. Was ist für jede Person die beste Lösung nach der Pyramide?',
+  items:['Tom hat fünf Hoodies im Schrank, will aber unbedingt den neuen Trend-Hoodie aus einem Haul-Video.','Mias Lieblingsjeans hat ein kleines Loch am Knie.','Ben braucht für die Hochzeit seiner Tante einen Anzug – nur für diesen einen Abend.','Saras Kleid ist noch top, aber sie mag es einfach nicht mehr tragen.','Lea ist aus ihrer Winterjacke herausgewachsen und braucht eine neue für die nächsten Jahre.','Jonas braucht Sicherheitsschuhe für sein Praktikum. Gebraucht gibt es keine in seiner Größe.'],
+  opts:['Die Hoodies weitertragen, die er schon hat','Einen Flicken aufnähen','Einen Anzug vom Onkel leihen','Auf der Kleidertauschparty gegen etwas anderes tauschen','Eine gebrauchte Jacke auf dem Flohmarkt oder online kaufen','Neu kaufen – mit unabhängigem Siegel und guter Qualität'],ans:[0,1,2,3,4,5],shuffleOpts:true},
+ {type:'choice',task:'In der Spitze der Pyramide steckt ein letzter Zettel: „Warum steht neu kaufen ganz oben? Wo entsteht bei Kleidung der größte Teil des Ressourcenverbrauchs?“',
+  opts:['Bei der Herstellung – 80 bis 90 %','Beim Tragen und Waschen – 80 bis 90 %','Beim Transport in den Laden – 80 bis 90 %','Beim Wegwerfen – 80 bis 90 %'],a:0}
  ]},
 {name:'Der Kleiderschrank',icon:'ward',acc:'#4fe3d0',
  story:'Ein riesiger Kleiderschrank versperrt den Weg zum Ausgang. An jedem Kleidungsstück hängt ein Geschenkanhänger. Nur wer alles der richtigen Stufe zuordnet, kann den Schrank verschieben – und auf dem Handy sind schon drei verpasste Anrufe von Oma.',
@@ -365,9 +372,9 @@ const FINAL={name:'Der Ausgang',icon:'door',acc:'#e0a75e',story:'Der Schrank gle
 const GIFTS=[
  ['Die Näherin bekommt den kleinsten Betrag, das Kleidergeschäft den größten. Die Marke bekommt 1,50 €, das Material 1,00 €.',
   'Rana Plaza stürzte 2013 ein. Beim Wasser ist es die Zahl mit dem Punkt in der Mitte. Die Näherin bekam bisher 10 Cent – rechnet 1 € (= 100 Cent) dazu.'],
- ['Die Reise: Baumwolle aus Indien → Spinnen in der Türkei → Weben in China → Färben in Tunesien (die Farbe kommt aus Polen) → Nähen in Bangladesch → Veredeln in Bulgarien. Knöpfe aus Italien, Waschanleitung aus Frankreich, Schnittmuster aus den USA.',
+ ['Die Baumwolle wächst dort, wo es warm ist und viel Sonne gibt: Indien. Genäht wird da, wo die Löhne am niedrigsten sind: Bangladesch. Gefärbt wird in Nordafrika.',
   'Erst muss die Baumwolle wachsen, dann wird sie zu Garn gesponnen, dann zu Stoff gewebt, gefärbt, genäht, veredelt – und ganz zum Schluss nach Deutschland gebracht.',
-  'Es sind genauso viele Länder, wie es Stationen gab. Kontinente: Asien, Europa, Afrika und Nordamerika.'],
+  'Zählt die leuchtenden Nadeln auf der Karte – jede Nadel ist ein Land. Kontinente: Asien, Europa, Afrika und Nordamerika.'],
  ['Die Näherinnen verdienen viel weniger als 100 € im Monat. Nach den USA kauft Deutschland am meisten. Auch teure Marken lassen in Bangladesch nähen. Achtet auch auf „Ferien“ und „Rente“!',
   'Alles, was Wasser, Flüsse, Plastik oder Transport betrifft, gehört zur Umwelt. Lohn, Arbeitszeit, Einsturz und Schule betreffen die Menschen.'],
  ['Rabattcode = ein Code mit Prozenten. FOMO = Zeitdruck („nur noch …“). Affiliate-Link = Lena verdient an jedem Kauf mit. Freundin-Effekt = „wie eure große Schwester“. Schleichwerbung = bezahlt, aber nicht gekennzeichnet.',
@@ -376,8 +383,9 @@ const GIFTS=[
   'A = Wörter ohne Erklärung, B = Bilder, C = winziger Anteil, D = Siegel, E = Versprechen für die Zukunft, F = es fehlt etwas Wichtiges.'],
  ['Die echten Siegel heißen GOTS, Grüner Knopf, Fairtrade – und eins hat einen Engel im Namen.',
   'Sucht in jeder Aussage das Schlüsselwort: „eco“ → vage, „glaubt man uns“ → keine Belege, Siegel → Siegel, Färben/Nähen → Lieferkette, wer näht → Menschen, 12 von 4.000 → Anteil, 500 Styles → Menge, „verraten wir später“ → ehrlich.'],
- ['Ganz oben: neu kaufen. Darunter: gebraucht kaufen. Ganz unten: nutzen, was man hat. Direkt darüber: upcyceln & reparieren.',
-  'Bei der Herstellung entstehen 80 bis 90 %. Für Tragen und Waschen bleibt der Rest: 10 bis 20 %.'],
+ ['Ganz unten: nutzen, was man hat. Direkt darüber: upcyceln & reparieren. Dann leihen & tauschen, dann gebraucht kaufen. Ganz oben: neu kaufen.',
+  'Fragt euch bei jedem Zettel: Kann die Person nutzen, was sie hat? Reparieren? Leihen oder tauschen? Gebraucht kaufen? Erst wenn nichts davon geht: neu kaufen.',
+  'Denkt an die Info im Heft: Das meiste Wasser, die meiste Energie und Chemie werden gebraucht, bevor die Kleidung überhaupt im Laden hängt.'],
  ['Lange tragen → 1. Geflickt, upgecycelt, repariert → 2. Geliehen, getauscht → 3. Flohmarkt, Online-Plattform → 4. Neu gekauft → 5.',
   'Achtet auf das Siegel und darauf, wie lange ein Teil getragen wird.']];
 ROOMS.forEach((r,i)=>r.stages.forEach((st,j)=>st.gift=GIFTS[i][j]));
@@ -501,6 +509,15 @@ T.order={
  },
  check:st=>{if(L.slots.includes(null))return{need:'Füllt alle Felder.'};return{n:L.slots.filter((s,i)=>s===st.tiles[i]).length,t:st.tiles.length}}
 };
+T.build={
+ init:st=>({placed:0,bank:shuffle(st.tiles)}),
+ view(st){const n=st.tiles.length;let h='<p class="ends">↑ am seltensten tun</p><div class="pyr">';
+  for(let i=n-1;i>=0;i--){const f=i<L.placed,nx=i===L.placed;h+=`<div class="slot lvl ${f?'f':''} ${nx?'next':''}" style="width:${40+(n-1-i)*15}%">${f?esc(st.tiles[i]):nx?'Stufe '+(i+1)+' – ?':'Stufe '+(i+1)}</div>`}
+  h+='</div><p class="ends">↓ am häufigsten tun</p>';
+  if(L.placed<n)h+=`<p class="cur">Welche Karte gehört auf <b>Stufe ${L.placed+1}</b>?</p><div class="opts">`+L.bank.filter(t=>st.tiles.indexOf(t)>=L.placed).map(t=>`<button data-act="bt" data-w="${esc(t)}">${esc(t)}</button>`).join('')+'</div>';
+  return h},
+ check:()=>({n:1,t:1})
+};
 T.dials={
  init:st=>({v:st.dials.map(d=>d.o?0:d.min)}),
  val:(d,v)=>d.o?d.o[v]:v,
@@ -564,7 +581,7 @@ function render(anim){
   }
   const steps=fin||r.stages.length<2?'':'<div class="step">'+r.stages.map((_,i)=>`<b class="${i<S.step?'d':''}"></b>`).join('')+'</div>';
   const hs=r.hints.slice(0,n).map((h,i)=>`<p class="hint"><b>Tipp ${i+1}:</b> ${esc(h)}</p>`).join('');
-  const hideCheck=!fin&&st.type==='spot';
+  const hideCheck=!fin&&(st.type==='spot'||st.type==='build');
   const gk=S.stage+'-'+S.step,gOpen=!!(S.gifts&&S.gifts[gk]),gText=fin?FINAL.gift:st.gift;
   let gpos=['head','task','row','story'][(S.stage+S.step)%4];if(gpos==='story'&&!(S.step===0||fin))gpos='task';
   const G=w=>w===gpos?`<button class="gift ${gOpen?'open':''}" data-act="gift" aria-label="Geschenk öffnen">${GIFT_SVG(false)}</button>`:'';
@@ -594,7 +611,7 @@ function stepDone(){
   }else roomDone();
 }
 function roomDone(){
-  const i=S.stage-1,letter=WORD[i];
+  const i=S.stage-1,letter=DROP[i];
   S.letters[i]=letter;save();SND.unlock();flash('#3dff8f66');rain(1800);
   ov.innerHTML=`<div class="ov" role="dialog" aria-modal="true"><div>
    <svg class="padlock" viewBox="0 0 140 150"><path class="sh" d="M40 70V45a30 30 0 0 1 60 0v25" fill="none" stroke="#e0a75e" stroke-width="12" stroke-linecap="round"/><rect x="22" y="68" width="96" height="76" rx="14" fill="#e0a75e"/><circle cx="70" cy="100" r="9" fill="#1c1408"/><path d="M70 104v18" stroke="#1c1408" stroke-width="7" stroke-linecap="round"/></svg>
@@ -649,6 +666,11 @@ main.addEventListener('click',e=>{
   if(a==='gift'){const gk=S.stage+'-'+S.step,txt=S.stage===9?FINAL.gift:cur().gift,was=S.gifts[gk];S.gifts[gk]=1;save();SND.good();const [x,y]=centerOf(b);burst(x,y,30,.7);
     ov.innerHTML=`<div class="ov" role="dialog" aria-modal="true"><div style="border-color:var(--xmas);box-shadow:0 0 50px #e8413c66">${GIFT_SVG(true)}<h3>${was?'Euer Geschenk':'Ihr habt ein Geschenk gefunden!'}</h3><p>${esc(txt)}</p><button class="go" id="gclose">Danke!</button></div></div>`;
     $('gclose').onclick=()=>{ov.innerHTML='';render()};$('gclose').focus();return}
+  if(a==='bt'){const w=b.dataset.w;
+    if(w===st.tiles[L.placed]){L.placed++;SND.good();const [x,y]=centerOf(b);burst(x,y,26,.6);render();const nx=document.querySelectorAll('.lvl.f');const last=[...nx].find(e=>e.textContent===w);if(last)last.classList.add('pop');
+      if(L.placed===st.tiles.length){const m=$('msg');m.textContent='Die Pyramide steht!';m.className='msg ok';setTimeout(stepDone,700)}}
+    else{b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');penalty(10);SND.bad();flash('#ff2a2a44');const m=$('msg');m.textContent='Diese Karte gehört nicht auf diese Stufe.';m.className='msg bad'}
+    return}
   if(a==='sw'){const j=+b.dataset.j,tk=L.sents[i][j];
     if(tk.bad){L.found[i]=1;SND.good();const [x,y]=centerOf(b);burst(x,y,24,.6);render();
       if(Object.keys(L.found).length===st.sents.length)setTimeout(stepDone,500)}
