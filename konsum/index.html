@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy: Konsumfallen</title>
+<meta name="claude:search" content="Interaktives Jeopardy-Quiz zum Abschluss einer Unterrichtsreihe Hauswirtschaft für Klasse 10. Teams wählen Felder auf einer blauen Spielwand mit sechs Kategorien zu Konsumfallen: Abo-Falle, Handy und Rechte, Später zahlen, Schulden und Hilfe, Games sowie Influencer und Fast Fashion. Punktestand pro Team, Doppel-Feld und Finalrunde mit Einsatz. Quizshow für den Beamer im Stil von Jeopardy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0a1a8c,#050c4a);--tile:light-dark(#1230d6,#0d1f9e);--tile2:light-dark(#0e26b0,#0a1878);--gold:#ffcc33;--ink:#fff;--dim:light-dark(#5a6bc4,#2a3570)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;max-width:1400px;margin:0 auto;padding:16px}
+h1{font:400 clamp(28px,4.5vw,48px)/1.05 Anton,Impact,sans-serif;margin:0;color:var(--gold);letter-spacing:.5px;text-shadow:0 3px 0 #000a}
+h1 small{display:block;font:600 15px/1.3 Archivo,sans-serif;color:#fff;text-shadow:none;margin-top:4px;opacity:.85}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{background:#ffffff22;color:#fff;padding:10px 14px;min-height:44px;font-weight:600}
+.tools button.final{background:var(--gold);color:#0a1a8c}
+</style>
+<header>
+  <h1>Jeopardy<small>Konsumfallen erkennen · Hauswirtschaft Jg. 10</small></h1>
+  <div class="tools">
+    <a href="../hauswirtschaft.html" style="background:#ffffff22;color:#fff;padding:10px 14px;min-height:44px;font-weight:600;border-radius:10px;text-decoration:none;display:inline-flex;align-items:center">← Hauswirtschaft</a>
+    <button id="bFinal" class="final">Finalrunde</button>
+    <button id="bTeams">Teams einstellen</button>
+    <button id="bReset">Neues Spiel</button>
+  </div>
+</header>
+
+<style>
+main{max-width:1400px;margin:0 auto;padding:0 16px}
+#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.cat{background:var(--tile2);border-radius:10px;padding:10px 6px;min-height:72px;display:flex;align-items:center;justify-content:center;text-align:center;font:800 clamp(12px,1.5vw,18px)/1.15 Archivo,sans-serif;text-transform:none;border-bottom:3px solid #0006}
+.cell{background:var(--tile);color:var(--gold);font:400 clamp(24px,4vw,48px)/1 Anton,Impact,sans-serif;min-height:clamp(60px,10vh,110px);border-radius:10px;box-shadow:inset 0 -5px 0 #0005;text-shadow:0 3px 0 #0008;transition:transform .12s}
+.cell:hover{transform:scale(1.04)}
+.cell.used{background:var(--dim);color:transparent;text-shadow:none;box-shadow:none;cursor:default;transform:none}
+@media(max-width:700px){#board{gap:4px}.cat{font-size:10.5px;min-height:56px;padding:4px 2px}.cell{font-size:22px;min-height:54px}}
+</style>
+<main>
+  <div id="board" aria-label="Spielwand"></div>
+</main>
+
+<style>
+#score{max-width:1400px;margin:16px auto;padding:0 16px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.team{background:#00000033;border:2px solid #ffffff30;border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.team b{font-weight:800;font-size:17px}
+.team span{font:400 34px/1 Anton,Impact,sans-serif;color:var(--gold)}
+.team .adj{display:flex;gap:4px}
+.team .adj button{background:#ffffff22;color:#fff;width:36px;height:36px}
+.lead{border-color:var(--gold)}
+</style>
+<section id="score" aria-label="Punktestand"></section>
+
+<style>
+.modal{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;z-index:10;text-align:center}
+.modal.on{display:flex}
+.mcat{font:800 16px Archivo,sans-serif;color:var(--gold);margin-bottom:6px}
+.mval{font:400 28px Anton,Impact,sans-serif;color:var(--gold);margin-bottom:18px}
+.dd{font:400 clamp(40px,8vw,90px)/1 Anton,Impact,sans-serif;color:var(--gold);text-shadow:0 4px 0 #000a;margin-bottom:12px;display:none}
+.q{font:800 clamp(22px,3.6vw,46px)/1.2 Archivo,sans-serif;max-width:1100px;text-shadow:0 2px 0 #0008}
+.a{margin-top:26px;font:600 clamp(18px,2.6vw,32px)/1.3 Archivo,sans-serif;color:var(--gold);max-width:1000px;display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+.row button{min-height:48px;padding:10px 18px;font-weight:800;background:#ffffff22;color:#fff}
+.row button.ok{background:#1f9d55}.row button.no{background:#c0392b}
+.row button.main{background:var(--gold);color:#0a1a8c}
+.hint{margin-top:18px;font-size:13px;opacity:.7}
+.wager{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.wager label{background:#00000033;border-radius:10px;padding:8px 12px;font-weight:600}
+.wager input{width:90px;font-size:16px;padding:6px;border-radius:8px;border:0;margin-left:6px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="mcat" id="mCat"></div>
+  <div class="dd" id="mDD">Doppelte Punkte!</div>
+  <div class="mval" id="mVal"></div>
+  <div class="q" id="mQ"></div>
+  <div class="wager" id="mWager"></div>
+  <div class="a" id="mA"></div>
+  <div class="row" id="mRow"></div>
+  <div class="hint">Leertaste: Antwort zeigen · Esc: schließen</div>
+</div>
+
+<style>
+.teamsDlg .q{font-size:clamp(20px,3vw,32px)}
+.teamsDlg input{font-size:18px;padding:10px;border-radius:8px;border:0;width:min(320px,80vw)}
+.teamsDlg .list{display:grid;gap:10px;margin-top:18px}
+</style>
+<div class="modal teamsDlg" id="tDlg" role="dialog" aria-modal="true">
+  <div class="q">Teams einstellen</div>
+  <div class="row" id="tCount"></div>
+  <div class="list" id="tNames"></div>
+  <div class="row"><button class="main" id="tSave">Fertig</button></div>
+</div>
+
+<script>
+{
+const CATS = [
+ {n:"Die Abo-Falle", q:[
+  ["Wie berechnest du die Jahreskosten eines Abos?","Monatsbetrag × 12"],
+  ["Was passiert meistens, wenn du ein kostenloses Probeabo nicht rechtzeitig kündigst?","Es wird automatisch kostenpflichtig."],
+  ["Was muss ein Anbieter auf seiner Website zeigen, wenn man dort online ein Abo abschließen kann?","Einen gut sichtbaren Kündigungsbutton („Verträge hier kündigen“). Kündigen muss so leicht sein wie abschließen."],
+  ["Spotify Premium kostet 12,99 € im Monat. Wie viel ist das im Jahr?","155,88 €"],
+  ["Welche zwei Abos sollte Leonie sofort kündigen – und wie viel spart sie dadurch im Jahr?","Super Duolingo (nicht genutzt) und YouTube Premium (Probemonat vergessen): 377,76 € im Jahr."]]},
+ {n:"Handy & deine Rechte", q:[
+  ["Was bedeutet „SIM-only“?","Nur der Mobilfunktarif, ohne Handy."],
+  ["Ein Prepaid-Tarif kostet 10 € „alle 4 Wochen“. Wie oft zahlst du im Jahr?","13-mal (52 Wochen : 4) – also 130 € im Jahr."],
+  ["Was sagt der Taschengeldparagraf?","Ein Kauf ist gültig, wenn du ihn sofort und vollständig mit deinem Taschengeld bezahlst."],
+  ["Warum gilt der Taschengeldparagraf nicht für Abos und Handyverträge?","Es sind laufende Zahlungen. Unter 18 müssen die Eltern zustimmen, sonst ist der Vertrag schwebend unwirksam."],
+  ["Handy für 1 € + 29,99 € Anschlussgebühr + 24 Monate × 34,99 €. Was kostet das insgesamt?","870,75 €"]]},
+ {n:"Jetzt kaufen, später zahlen", q:[
+  ["Wofür steht die Abkürzung BNPL?","Buy now, pay later – jetzt kaufen, später zahlen."],
+  ["Was speichert die SCHUFA?","Ob Menschen ihre Rechnungen bezahlen. Ein negativer Eintrag kann später z. B. beim Handyvertrag oder bei der Wohnungssuche Probleme machen."],
+  ["Ab welchem Alter darf man Anbieter wie Klarna nutzen?","Ab 18 Jahren."],
+  ["Im Sneaker-Checkout: Welche Wörter sollen dich beim „Später zahlen“ beruhigen?","„0 % Zinsen“, „am beliebtesten“, „heute shoppen“"],
+  ["Was gilt seit dem 20. November 2026 für viele „Später zahlen“-Angebote?","Sie fallen unter das Kreditrecht: Der Anbieter muss prüfen, ob du voraussichtlich zahlen kannst. Klassische Rechnungen direkt beim Shop sind oft ausgenommen."]]},
+ {n:"Schulden & Hilfe", q:[
+  ["Wie viele Erwachsene in Deutschland sind laut SchuldnerAtlas 2026 überschuldet?","7,36 Millionen – mehr als jede*r Zehnte (10,58 %)."],
+  ["Was macht ein Inkassounternehmen?","Es fordert im Auftrag eines Gläubigers Geld ein; dabei können zusätzliche Kosten entstehen."],
+  ["Ein gelber Brief vom Amtsgericht kommt. Wie heißt er und wie lange hast du Zeit, um zu widersprechen?","Mahnbescheid – zwei Wochen."],
+  ["Was schützt ein P-Konto (Pfändungsschutzkonto)?","Einen Grundbetrag zum Leben, auch wenn gepfändet wird."],
+  ["Jonas: 257 € Einkäufe + 2 Mahnungen à 5 € + 54 € Inkasso + 3 € Verzugszinsen. Wie viel zahlt er insgesamt und wie viel davon sind Mehrkosten?","324 € insgesamt, davon 67 € Mehrkosten."]]},
+ {n:"Games & In-App-Käufe", q:[
+  ["Was verändert ein Skin in einem Game?","Meist nur das Aussehen der Spielfigur."],
+  ["Was ist eine Lootbox?","Eine Kiste mit zufälligem Inhalt: Man zahlt, ohne zu wissen, was man bekommt. Auch viele Käufe garantieren keinen seltenen Gewinn."],
+  ["Warum nutzen Games eigene Währungen wie Gems oder Coins statt Euro?","Der echte Preis ist schwerer zu erkennen, Ausgeben fühlt sich weniger wie Geld an."],
+  ["Warum verkaufen Games Gems oft nur in festen Paketen?","Man muss mehr kaufen, als man braucht. Das Restguthaben lässt sich oft nicht zurücktauschen und verleitet zum nächsten Kauf."],
+  ["Skin „Neon Fox“ kostet 1.200 Gems. Pakete: 500 Gems = 4,99 €, 1.100 Gems = 9,99 €, 2.400 Gems = 19,99 €. Welche Kombination ist am günstigsten?","3 × 500 Gems = 1.500 Gems für 14,97 € (300 Gems bleiben übrig)."]]},
+ {n:"Influencer & Fast Fashion", q:[
+  ["Was muss in einem bezahlten Influencer-Post stehen?","„Werbung“ oder „Anzeige“"],
+  ["Post A: @lena.lifestyle zeigt einen Hoodie mit dem Code LENA15, ohne Kennzeichnung. Ist das in Ordnung?","Nein: Es ist Werbung (Rabattcode, Link), aber nicht gekennzeichnet."],
+  ["Nenne zwei Wege, wie Influencer*innen Geld verdienen.","z. B. bezahlte Kooperationen, Provision über Rabattcodes und Affiliate-Links, Gratisprodukte, eigener Merch, Werbeeinnahmen der Plattform"],
+  ["Was bedeutet Ultra-Fast-Fashion?","Ständig neue, sehr günstige Kleidung – mit hohem Verbrauch an Wasser, Energie und Rohstoffen und viel Textilmüll."],
+  ["Die Deutsche Umwelthilfe hat Shein verklagt. Ist Shein damit verurteilt?","Nein: Eine Klage ist kein rechtskräftiges Urteil. In der Stichprobe überschritten 7 von 18 Produkten EU-Grenzwerte für Chemikalien."]]}
+];
+const FINAL = {c:"Finale: Konsumfallen", q:"Leonie zahlt für sechs Abos zusammen 71,44 € im Monat. Wie viel ist das in einem Jahr – und was wäre dein erster Spartipp für sie?", a:"857,28 € im Jahr. Spartipp z. B.: ungenutzte Abos und vergessene Probeabos sofort kündigen."};
+const VALS=[100,200,300,400,500];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let S;
+function fresh(){return{teams:[{n:"Team 1",s:0},{n:"Team 2",s:0},{n:"Team 3",s:0},{n:"Team 4",s:0}],used:[],dd:Math.floor(Math.random()*30),cur:null,final:false}}
+function save(){try{localStorage.setItem("jeo-konsumfallen",JSON.stringify(S))}catch(e){}}
+function start(d){
+  S=(d&&d.teams)?d:null;
+  if(!S){try{S=JSON.parse(localStorage.getItem("jeo-konsumfallen"))}catch(e){}}
+  if(!S||!S.teams)S=fresh();
+  render();
+  if(S.cur!==null&&S.cur!==undefined)openQ(S.cur);
+}
+window.claude?.hot?.snapshot(()=>S);
+
+function render(){
+  let h=CATS.map(c=>`<div class="cat">${esc(c.n)}</div>`).join("");
+  for(let r=0;r<5;r++)for(let c=0;c<6;c++){
+    const id=c*5+r,u=S.used.includes(id);
+    h+=`<button class="cell${u?" used":""}" data-id="${id}" ${u?'disabled aria-label="gespielt"':`aria-label="${esc(CATS[c].n)} für ${VALS[r]}"`}>${VALS[r]}</button>`;
+  }
+  $("board").innerHTML=h;
+  const max=Math.max(...S.teams.map(t=>t.s));
+  $("score").innerHTML=S.teams.map((t,i)=>`<div class="team${t.s===max&&max>0?" lead":""}"><div><b>${esc(t.n)}</b><br><span>${t.s}</span></div><div class="adj"><button data-adj="${i}" data-d="-100" aria-label="minus 100">−</button><button data-adj="${i}" data-d="100" aria-label="plus 100">+</button></div></div>`).join("");
+  save();
+}
+
+function openQ(id){
+  S.cur=id;
+  const c=Math.floor(id/5),r=id%5,dd=id===S.dd,pts=VALS[r]*(dd?2:1);
+  $("mCat").textContent=CATS[c].n;
+  $("mDD").style.display=dd?"block":"none";
+  $("mVal").textContent=pts+" Punkte";
+  $("mQ").textContent=CATS[c].q[r][0];
+  $("mA").textContent=CATS[c].q[r][1];
+  $("mA").style.display="none";
+  $("mWager").innerHTML="";
+  $("mRow").innerHTML=`<button class="main" id="bShow">Antwort zeigen</button>`;
+  $("modal").classList.add("on");
+  $("bShow").focus();
+}
+function showA(){
+  if(S.final)return showFinalA();
+  const id=S.cur,r=id%5,pts=VALS[r]*(id===S.dd?2:1);
+  $("mA").style.display="block";
+  $("mRow").innerHTML=S.teams.map((t,i)=>`<button class="ok" data-win="${i}" data-p="${pts}">${esc(t.n)} +${pts}</button>`).join("")
+   +S.teams.map((t,i)=>`<button class="no" data-win="${i}" data-p="${-pts}">${esc(t.n)} −${pts}</button>`).join("")
+   +`<button class="main" data-close="1">Weiter</button>`;
+}
+function closeQ(){
+  if(S.cur!==null&&!S.final&&!S.used.includes(S.cur))S.used.push(S.cur);
+  S.cur=null;S.final=false;
+  $("modal").classList.remove("on");render();
+}
+function openFinal(){
+  S.final=true;S.cur=-1;
+  $("mCat").textContent=FINAL.c;$("mDD").style.display="none";$("mVal").textContent="Jedes Team setzt Punkte";
+  $("mQ").textContent=FINAL.q;$("mA").textContent=FINAL.a;$("mA").style.display="none";
+  $("mWager").innerHTML=S.teams.map((t,i)=>`<label>${esc(t.n)} setzt<input type="number" min="0" max="${Math.max(t.s,0)}" step="100" id="w${i}" value="0"></label>`).join("");
+  $("mRow").innerHTML=`<button class="main" id="bShow">Antwort zeigen</button>`;
+  $("modal").classList.add("on");
+}
+function showFinalA(){
+  $("mA").style.display="block";
+  $("mRow").innerHTML=S.teams.map((t,i)=>`<button class="ok" data-fin="${i}" data-s="1">${esc(t.n)} richtig</button><button class="no" data-fin="${i}" data-s="-1">${esc(t.n)} falsch</button>`).join("")+`<button class="main" data-close="1">Ergebnis</button>`;
+}
+
+function teamsDlg(){
+  $("tCount").innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" class="${S.teams.length===n?"main":""}">${n} Teams</button>`).join("");
+  $("tNames").innerHTML=S.teams.map((t,i)=>`<input id="tn${i}" value="${esc(t.n)}" aria-label="Name Team ${i+1}">`).join("");
+  $("tDlg").classList.add("on");
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.id!==undefined)openQ(+b.dataset.id);
+  else if(b.id==="bShow")showA();
+  else if(b.dataset.win!==undefined){S.teams[+b.dataset.win].s+= +b.dataset.p;b.disabled=true;render();}
+  else if(b.dataset.fin!==undefined){const i=+b.dataset.fin,w=Math.max(0,+($("w"+i)?.value||0));S.teams[i].s+=w*(+b.dataset.s);b.parentNode.querySelectorAll(`[data-fin="${i}"]`).forEach(x=>x.disabled=true);render();}
+  else if(b.dataset.close)closeQ();
+  else if(b.dataset.adj!==undefined){S.teams[+b.dataset.adj].s+= +b.dataset.d;render();}
+  else if(b.id==="bFinal")openFinal();
+  else if(b.id==="bReset"){if(b.dataset.sure){const names=S.teams.map(t=>t.n);S=fresh();S.teams=names.map(n=>({n,s:0}));render();b.textContent="Neues Spiel";delete b.dataset.sure;}else{b.dataset.sure=1;b.textContent="Wirklich neu starten?";setTimeout(()=>{b.textContent="Neues Spiel";delete b.dataset.sure},3000);}}
+  else if(b.id==="bTeams")teamsDlg();
+  else if(b.dataset.n){const n=+b.dataset.n;S.teams.forEach((t,i)=>{const v=$("tn"+i);if(v)t.n=v.value||t.n});while(S.teams.length<n)S.teams.push({n:"Team "+(S.teams.length+1),s:0});S.teams.length=n;teamsDlg();}
+  else if(b.id==="tSave"){S.teams.forEach((t,i)=>{const v=$("tn"+i);if(v&&v.value.trim())t.n=v.value.trim()});$("tDlg").classList.remove("on");render();}
+});
+document.addEventListener("keydown",e=>{
+  if(!$("modal").classList.contains("on"))return;
+  if(e.key==="Escape")closeQ();
+  else if(e.key===" "&&e.target.tagName!=="INPUT"){e.preventDefault();if($("mA").style.display==="none")showA();}
+});
+
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
